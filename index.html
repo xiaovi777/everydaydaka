@@ -1,0 +1,2872 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Health OS · 芽芽版 v2.7</title>
+        <style>
+        /* --- Health OS v9.6 全局变量 --- */
+        :root {
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+            --accent-sleep: #7C6FF0;
+            --accent-poop: #3B9E6D;
+            --accent-period: #E85D84;
+            --accent-settings: #636B76;
+            --accent-stats: #E07B30;
+            --accent-period-light: rgba(232, 93, 132, 0.15);
+
+            --bg-body: #EDEAE2;
+            --bg-phone: #F4F7F5;
+            --bg-screen: #F7F5EF;
+            --bg-card: #FFFFFF;
+            --bg-card-glass: rgba(255,255,255,0.75);
+            --bg-card-glass2: rgba(255,255,255,0.65);
+            --bg-input: #FFFFFF;
+            --bg-modal: #FFFFFF;
+            --bg-nav: rgba(247,245,239,0.96);
+            --bg-cal-cell: rgba(0,0,0,0.03);
+            --bg-sleep-hero: linear-gradient(145deg, rgba(139,92,246,.12), rgba(237,233,254,1));
+            --bg-sleep-moon: radial-gradient(circle, rgba(237,233,254,1), rgba(196,181,253,.4));
+            --bg-sleep-stat: rgba(255,255,255,0.9);
+            --bg-period-dark-card: linear-gradient(135deg, rgba(251,113,133,.28), rgba(80,30,55,.6));
+
+            --text-primary: #1F2937;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+            --text-dim: #475569;
+            --text-on-accent: #FFFFFF;
+            --text-sleep-hero: #6D28D9;
+            --text-sleep-number: #4C1D95;
+            --text-sleep-sub: #6D28D9;
+            --text-weekly: #7C6FF0;
+            --text-period-dark-card: #FFF1F5;
+
+            --border-light: rgba(100,116,139,0.14);
+            --border-card: rgba(148,163,184,0.18);
+            --border-input: #D1D5DB;
+            --border-list: #E5E7EB;
+            --border-sleep: rgba(139,92,246,.2);
+
+            --overlay-bg: rgba(244,247,245,0.15);
+            --modal-overlay: rgba(0,0,0,0.6);
+            --shadow-phone: 0 0 50px rgba(30,41,59,0.12);
+            --shadow-card: 0 8px 25px rgba(139,92,246,.08);
+            --shadow-icon: 0 8px 24px rgba(0,0,0,0.08);
+
+            --cal-today-border: #64748B;
+            --cal-today-shadow: rgba(100,116,139,0.15);
+            --toast-bg: rgba(255,255,255,0.97);
+            --toast-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0D1114;
+            --bg-phone: #13161C;
+            --bg-screen: #1A1D25;
+            --bg-card: #21242D;
+            --bg-card-glass: rgba(33,36,45,0.85);
+            --bg-card-glass2: rgba(33,36,45,0.7);
+            --bg-input: #2A2D38;
+            --bg-modal: #21242D;
+            --bg-nav: rgba(26,29,37,0.96);
+            --bg-cal-cell: rgba(255,255,255,0.04);
+            --bg-sleep-hero: linear-gradient(145deg, rgba(139,92,246,.18), rgba(30,25,45,1));
+            --bg-sleep-moon: radial-gradient(circle, rgba(139,92,246,.2), rgba(99,78,180,.15));
+            --bg-sleep-stat: rgba(255,255,255,0.06);
+            --bg-period-dark-card: linear-gradient(135deg, rgba(251,113,133,.25), rgba(60,25,40,.7));
+
+            --text-primary: #E5E7EB;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --text-dim: #7B89A1;
+            --text-on-accent: #FFFFFF;
+            --text-sleep-hero: #C4B5FD;
+            --text-sleep-number: #DDD6FE;
+            --text-sleep-sub: #A78BFA;
+            --text-weekly: #A78BFA;
+            --text-period-dark-card: #FFE4EC;
+
+            --border-light: rgba(255,255,255,0.08);
+            --border-card: rgba(255,255,255,0.06);
+            --border-input: #3A3D48;
+            --border-list: #2E3140;
+            --border-sleep: rgba(139,92,246,.25);
+
+            --overlay-bg: rgba(19,22,28,0.3);
+            --modal-overlay: rgba(0,0,0,0.75);
+            --shadow-phone: 0 0 60px rgba(0,0,0,0.4);
+            --shadow-card: 0 8px 25px rgba(0,0,0,0.2);
+            --shadow-icon: 0 8px 24px rgba(0,0,0,0.3);
+
+            --cal-today-border: #64748B;
+            --cal-today-shadow: rgba(100,116,139,0.25);
+            --toast-bg: rgba(30,33,42,0.97);
+            --toast-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; outline: none; }
+        body { margin: 0; font-family: var(--font-family); background: var(--bg-body); display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+
+        .phone-screen {
+            width: 100%; max-width: 420px; height: 100%;
+            background-color: var(--bg-phone);
+            background-size: cover; background-position: center;
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: var(--shadow-phone);
+        }
+        .phone-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay-bg); pointer-events: none; z-index: 0;
+        }
+
+        /* 顶部状态栏 */
+        /* --- 屏幕切换系统 --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); /* 安全区域 */
+            transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+            z-index: 10; background: var(--bg-screen);
+        }
+        .screen.active { transform: translateX(0); z-index: 20; }
+        .screen.home { transform: translateX(0); z-index: 1; background: transparent; }
+
+        .app-nav {
+            height: 54px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 8px; border-bottom: 1px solid var(--border-light); background: var(--bg-nav);
+            backdrop-filter: blur(10px); flex-shrink: 0; position: relative; z-index: 30;
+        }
+        .nav-btn { background: none; border: none; color: var(--text-secondary); font-size: 24px; padding: 10px 15px; cursor: pointer; min-width: 50px; }
+        .page-title { font-size: 17px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.5px; }
+
+        /* --- 内容容器 --- */
+        .content { padding: 20px; flex-grow: 1; overflow-y: auto; padding-bottom: 80px; -webkit-overflow-scrolling: touch; min-height: 0; }
+
+        /* --- 首页组件 --- */
+        .home-clock { margin-top: 2vh; text-align: center; color: var(--text-primary); }
+        .time-big { font-size: 5.5rem; font-weight: 200; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+        .date-small { font-size: 1.3rem; margin-top: 5px; font-weight: 400; opacity: 0.9; }
+        
+        .app-grid {
+            margin: 20px 0 30px;
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 4px;
+            padding: 10px 12px; width: 100%;
+        }
+        .app-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.1s; }
+        .app-item:active { transform: scale(0.92); filter: brightness(0.8); }
+        .app-icon {
+            width: 56px; height: 56px; border-radius: 16px; display: flex; justify-content: center; align-items: center;
+            font-size: 30px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            background-size: 200% 200%; }
+
+        .icon-sleep { background: linear-gradient(145deg, #B8AEFF, #8577EE); }
+        .icon-poop { background: linear-gradient(145deg, #72C894, #358A5B); }
+        .icon-period { background: linear-gradient(145deg, #F595B3, #E05578); }
+        .icon-weight { background: linear-gradient(145deg, #7CC4EA, #2A87C8); }
+        
+        .icon-settings { background: linear-gradient(145deg, #8B95A5, #5C6470); }
+        .icon-stats { background: linear-gradient(145deg, #F0A868, #E07B30); }
+        
+        .app-name { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+
+        /* --- v2 首页健康仪表盘 --- */
+        .backup-reminder {
+            margin: 0 20px 8px; padding: 10px 16px;
+            background: rgba(251,191,36,.15); border:1px solid rgba(251,191,36,.3);
+            border-radius:14px; color:#b8952e; font-size:13px;
+            display:none; align-items:center; gap:8px; cursor:pointer;
+        }
+        .backup-reminder.show { display:flex; }
+
+        .health-dashboard { padding: 8px 20px 0; color:var(--text-secondary); margin-top: 0px; }
+        .health-title { font-size:14px; color:#64748B; margin-bottom:12px; }
+        .health-card { background:var(--bg-card-glass); border:1px solid var(--border-card); border-radius:22px; padding:16px; margin-bottom:10px; backdrop-filter:blur(10px); }
+        .health-score { display:flex; justify-content:space-between; align-items:center; }
+        .score-num { font-size:42px; font-weight:700; color: var(--text-primary); }
+        .score-label { color:#64748B; font-size:13px; }
+        .health-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+        .health-item { background:var(--bg-card-glass2); border-radius:16px; padding:12px; }
+        .health-item span { display:block; color:#64748B; font-size:12px; }
+        .health-item b { display:block; font-size:20px; margin-top:5px; }
+        .quick-title { font-size:16px; font-weight:600; margin-bottom:10px; }
+        /* v2.1 手机屏幕适配优化 */
+        @media (max-width:430px){
+            .home-clock { margin-top: 1.5vh; }
+            .time-big { font-size: 4.5rem; }
+            .health-dashboard { padding-top: 4px; margin-top: -5px; }
+            .health-card { padding: 14px; margin-bottom: 10px; }
+            .health-grid { gap: 8px; }
+            .health-item { padding: 10px; }
+            .health-item b { font-size: 17px; }
+            .app-grid { margin: 15px 0 25px; gap: 12px 6px; padding: 8px 15px; }
+            .app-icon { width:56px; height:56px; }
+        }
+        /* --- 通用组件 --- */
+        .card { background: var(--bg-card); border-radius: 22px; padding: 22px; margin-bottom: 18px; border: 1px solid var(--border-light); position: relative; overflow: hidden; }
+        .btn { 
+            width: 100%; padding: 16px; border-radius: 16px; border: none; font-size: 16px; font-weight: 600; 
+            color: var(--text-secondary); cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; 
+            transition: transform 0.1s, opacity 0.2s; 
+        }
+        .btn:active { transform: scale(0.98); opacity: 0.8; }
+        .btn-secondary { background: rgba(148,163,184,0.12); color: var(--text-primary); }
+        
+        input, select, textarea { 
+            background: var(--bg-card); border: 1px solid #D1D5DB; color: var(--text-primary); padding: 14px; 
+            border-radius: 12px; width: 100%; font-size: 16px; margin-top: 8px; font-family: inherit; 
+        }
+
+        /* --- 日历 --- */
+        .cal-header { display: flex; justify-content: space-between; margin-bottom:15px; color:var(--text-secondary); font-size:15px; font-weight:700; align-items:center; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
+        .cal-cell { 
+            aspect-ratio: 1; display: flex; justify-content: center; align-items: center; flex-direction: column; 
+            border-radius: 10px; font-size: 13px; color: #555; background: rgba(255,255,255,0.03); 
+            position: relative; cursor: pointer; transition: background 0.2s;
+        }
+        .cal-cell.today { border: 1.5px solid white; color: var(--text-secondary); font-weight: bold; box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        
+        /* 标记样式 */
+        .mark-sleep-gold { background: rgba(139,124,246,0.18); color: #5B21B6; border: 1px solid rgba(139,124,246,0.35); }
+        .mark-sleep-silver { background: rgba(148,163,184,0.15); color: var(--text-dim); }
+        .poop-dot { width:5px; height:5px; border-radius:50%; margin-top: 3px; }
+        .poop-dot.hard { background: #b8952e; }
+        .poop-dot.normal { background: #52B788; }
+        .poop-dot.loose { background: #3b82f6; }
+        .mark-period { background: var(--accent-period); color: var(--text-secondary); box-shadow: 0 0 12px rgba(251, 113, 133, 0.5); }
+        .mark-predict { border: 1px dashed var(--accent-period); color: var(--accent-period); opacity: 0.6; }
+        .mark-ovulation { background: rgba(139, 92, 246, 0.35); color: #ddd6fe; border: 2px solid rgba(167, 139, 250, 0.8); font-weight: bold; }
+
+        /* --- 经期圆环 (新版) --- */
+        .cycle-ring { 
+            width: 220px; height: 220px; border-radius: 50%; margin: 20px auto 40px; 
+            border: 8px solid rgba(0,0,0,0.06); display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; position: relative; transition: all 0.5s ease;
+        }
+        .cycle-ring.active { 
+            border-color: var(--accent-period); 
+            box-shadow: 0 0 40px var(--accent-period-light), inset 0 0 20px var(--accent-period-light); 
+        }
+        .ring-main { font-size: 3.8rem; font-weight: 700; color: #FFF; line-height: 1.1; }
+        .ring-sub { font-size: 1.1rem; color: #ff9eb5; margin-top: 5px; font-weight: 600; }
+        .ring-label { font-size: 0.95rem; color: #ffc6d3; margin-top: -5px; font-weight: 600; }
+
+        /* --- 模态框 --- */
+        .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--modal-overlay); z-index: 200; display: none; justify-content: center; align-items: center; backdrop-filter: blur(10px); opacity: 0; transition: opacity 0.2s; }
+        .modal.visible { display: flex; opacity: 1; }
+        .modal-content { background: var(--bg-modal); width: 85%; border-radius: 24px; padding: 25px; border: 1px solid var(--border-card); max-height: 80%; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        .modal-content h3 { color: var(--text-primary); margin-top: 0; }
+        .modal-content label { color: var(--text-dim); font-size: 12px; }
+        
+        .toast { 
+            position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%) scale(0.9); 
+            background: rgba(255,255,255,0.95); color: black; padding: 12px 24px; border-radius: 30px; 
+            font-size: 15px; opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            pointer-events: none; z-index: 300; font-weight:600; box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; }
+        .toast-undo { color: #007aff; font-weight: 800; cursor: pointer; padding-left: 10px; border-left: 1px solid #ddd; }
+
+        /* 数据管理列表 */
+        .data-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #E5E7EB; color: var(--text-primary); }
+        .data-list-item:last-child { border: none; }
+        .del-btn { background: rgba(239, 68, 68, 0.1); color: #DC2626; border: 1px solid rgba(239,68,68,0.2); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+
+    
+        /* v2.2 睡眠中心美化 */
+        .sleep-hero {
+            background: linear-gradient(145deg, rgba(139,92,246,.35), rgba(30,30,30,.95));
+            border: 1px solid rgba(139,92,246,.35);
+            border-radius: 28px;
+            padding: 28px 20px;
+            text-align:center;
+            box-shadow:0 12px 35px rgba(139,92,246,.18);
+        }
+        .sleep-moon {
+            width:110px;height:110px;border-radius:50%;margin:0 auto 18px;
+            display:flex;align-items:center;justify-content:center;
+            background:radial-gradient(circle,rgba(255,255,255,.25),rgba(139,92,246,.2));
+            font-size:52px;
+        }
+        .sleep-number {font-size:48px;font-weight:800;color:var(--text-secondary);line-height:1;}
+        .sleep-sub {color:#c4b5fd;font-size:14px;margin-top:10px;}
+        .sleep-stat-row {display:flex;gap:12px;margin-top:22px;}
+        .sleep-stat {flex:1;background:var(--bg-card-glass);border-radius:18px;padding:14px 8px;}
+        .sleep-stat b {display:block;color:var(--text-secondary);font-size:20px;margin-top:6px;}
+        .sleep-chart {margin-top:12px;display:flex;align-items:flex-end;gap:6px;height:115px;padding:8px 4px 0;}
+        .sleep-bar {flex:1;background:linear-gradient(to top,#8b5cf6,#c4b5fd);border-radius:8px 8px 3px 3px;min-height:15px;}
+        /* v2.4.2 可读性优化 */
+        .card, .module-card, .health-card, .stat-card {
+            color: var(--text-primary);
+        }
+        
+        button, .btn {
+            color: var(--text-primary);
+        }
+
+
+
+
+/* 肠胃模块增强对比 */
+.poop-page,
+.gut-page {
+    }
+
+.poop-page .card,
+.gut-page .card {
+    }
+
+.poop-page .title,
+.gut-page .title,
+.poop-page h2,
+.gut-page h2 {
+    color: #14532D !important;
+}
+
+.poop-page button,
+.gut-page button {
+    color: #FFFFFF !important;
+}
+
+/* 经期模块增强对比 */
+.period-page {
+    background: #FFF1F5 !important;
+}
+
+.period-page .card {
+    background: var(--bg-input) !important;
+}
+
+.period-page .title,
+.period-page h2 {
+    color: #831843 !important;
+}
+
+.period-page span,
+.period-page p,
+.period-page label {
+    color: #374151 !important;
+}
+
+/* 所有浅色标签改为深文字 */
+.tag,
+.badge,
+.chip {
+    color: #334155 !important;
+}
+
+/* 输入框 */
+input, textarea, select {
+    color: var(--text-primary) !important;
+    background: var(--bg-input) !important;
+}
+
+        /* 睡眠柱状图卡片：允许柱子溢出显示 */
+        #sleep-chart-card { overflow: visible; }
+
+        /* ==================== v25 芽芽机主题层（奶油粉软糖风）==================== */
+        /* 只在浅色模式生效；否则会盖掉上面的深色变量（v25–v26 深色模式因此失效） */
+        :root:not([data-theme="dark"]) {
+            --bg-body: #f3edf0;
+            --bg-phone: #fdf6f0;
+            --bg-screen: linear-gradient(160deg, #fdf6f0 0%, #fce4ec 40%, #e8daef 70%, #d5daf5 100%);
+            --bg-card: rgba(255,255,255,0.92);
+            --bg-card-glass: rgba(255,255,255,0.85);
+            --bg-card-glass2: rgba(255,255,255,0.72);
+            --bg-input: #FFFDFB;
+            --bg-modal: rgba(255,253,251,0.98);
+            --bg-nav: rgba(255,252,253,0.86);
+            --bg-cal-cell: rgba(255,182,193,0.10);
+            --bg-period-dark-card: linear-gradient(135deg, #f9a8c4, #ee7ca1);
+            --overlay-bg: rgba(255,244,247,0.12);
+            --modal-overlay: rgba(250,235,240,0.55);
+
+            --accent-sleep: #9a8cf5;
+            --accent-poop: #6fb98d;
+            --accent-period: #f28bab;
+            --accent-settings: #a9b0bd;
+            --accent-stats: #f2a763;
+
+            --text-primary: #4f4f4f;
+            --text-secondary: #7a7a7a;
+            --text-muted: #999999;
+            --text-dim: #a8a8a8;
+            --text-sleep-hero: #8b7ff0;
+            --text-sleep-number: #7c6ff0;
+            --text-sleep-sub: #9a8cf5;
+            --text-weekly: #8f83f5;
+
+            --border-light: rgba(0,0,0,0.05);
+            --border-card: rgba(255,182,193,0.28);
+            --border-input: #f0e2e8;
+            --border-list: rgba(0,0,0,0.06);
+            --border-sleep: rgba(154,140,245,.22);
+
+            --shadow-phone: 0 0 50px rgba(242,139,171,0.15);
+            --shadow-card: 0 4px 16px rgba(255,182,193,0.10);
+            --shadow-icon: 0 4px 12px rgba(255,182,193,0.18);
+            --cal-today-border: #f28bab;
+            --toast-bg: rgba(255,253,251,0.96);
+        }
+
+        /* 整体氛围：软糖壁纸 + 大圆角磨砂卡片（仅浅色模式生效） */
+        :root:not([data-theme="dark"]) .phone-screen {
+            background: linear-gradient(160deg, #fdf6f0 0%, #fce4ec 40%, #e8daef 70%, #d5daf5 100%);
+            background-size: cover; background-position: center;
+        }
+        :root:not([data-theme="dark"]) .card { border-radius: 1.8rem; box-shadow: var(--shadow-card); }
+        :root:not([data-theme="dark"]) .modal-content { border-radius: 1.8rem; box-shadow: 0 16px 40px rgba(255,182,193,0.25); }
+        :root:not([data-theme="dark"]) .btn { border-radius: 1.3rem; }
+        :root:not([data-theme="dark"]) .btn-secondary { background: rgba(255,182,193,.13); color: #8a8a8a; }
+        :root:not([data-theme="dark"]) .app-nav { backdrop-filter: blur(12px); }
+        :root:not([data-theme="dark"]) .page-title { color: #8a8a8a; }
+        :root:not([data-theme="dark"]) .nav-btn { color: #b5b5b5; }
+        :root:not([data-theme="dark"]) input,
+        :root:not([data-theme="dark"]) select,
+        :root:not([data-theme="dark"]) textarea { border-radius: 1rem; border-color: var(--border-input); }
+
+        /* 首页：手机桌面风 */
+        :root:not([data-theme="dark"]) .time-big { font-weight: 100; color: #6f6f6f; }
+        :root:not([data-theme="dark"]) .date-small { font-style: italic; color: #999999; }
+        :root:not([data-theme="dark"]) .health-card { border-radius: 1.8rem; border: 1px solid var(--border-card); box-shadow: var(--shadow-card); }
+        :root:not([data-theme="dark"]) .health-item { border-radius: 1.2rem; border: 1px solid rgba(255,182,193,0.18); }
+        :root:not([data-theme="dark"]) .health-item span { color: #999999; }
+        :root:not([data-theme="dark"]) .score-num { color: #f28bab; }
+        :root:not([data-theme="dark"]) .score-label { color: #999999; }
+        :root:not([data-theme="dark"]) .app-icon { border: none !important; border-radius: 1.3rem; box-shadow: 0 4px 12px rgba(255,182,193,0.16) !important; }
+        :root:not([data-theme="dark"]) .icon-sleep { background: linear-gradient(145deg, #d5ccf9, #a99cf3) !important; }
+        :root:not([data-theme="dark"]) .icon-poop { background: linear-gradient(145deg, #abe0c4, #74c39b) !important; }
+        :root:not([data-theme="dark"]) .icon-period { background: linear-gradient(145deg, #f9bdd3, #f08cad) !important; }
+        :root:not([data-theme="dark"]) .icon-weight { background: linear-gradient(145deg, #b0d8f2, #7abde5) !important; }
+        :root:not([data-theme="dark"]) .icon-settings { background: linear-gradient(145deg, #cfd4dd, #a9b1bf) !important; }
+        :root:not([data-theme="dark"]) .icon-stats { background: linear-gradient(145deg, #f8cb9e, #f0a360) !important; }
+        :root:not([data-theme="dark"]) .app-name { color: #999999; font-weight: 500; }
+
+        /* 睡眠中心：深紫底改薰衣草奶油底 */
+        :root:not([data-theme="dark"]) .sleep-hero {
+            background: linear-gradient(145deg, rgba(196,181,253,.38), rgba(250,246,255,.96));
+            border-color: rgba(154,140,245,.22);
+            box-shadow: 0 8px 24px rgba(154,140,245,.12);
+        }
+        :root:not([data-theme="dark"]) .sleep-moon { background: radial-gradient(circle, rgba(255,255,255,.95), rgba(213,201,255,.5)); }
+        :root:not([data-theme="dark"]) .sleep-number { color: #7c6ff0; }
+        :root:not([data-theme="dark"]) .sleep-sub { color: #9a8cf5; }
+        :root:not([data-theme="dark"]) #sleep-duration { color: #7c6ff0 !important; }
+
+        /* 肠胃：深棕底改抹茶绿 */
+        :root:not([data-theme="dark"]) #screen-poop .content > .card:first-child { background: linear-gradient(135deg, #8fd0ac, #5ba97f) !important; }
+        :root:not([data-theme="dark"]) #screen-poop .content > .card:first-child div { color: #f2faf5 !important; }
+        :root:not([data-theme="dark"]) #screen-poop .btn:not(.btn-secondary) { background: #6fb98d !important; }
+
+        /* 体重：深蓝底改天空蓝 */
+        :root:not([data-theme="dark"]) #screen-weight .content > .card:first-child { background: linear-gradient(135deg, #8cc6ec, #5ca6d6) !important; }
+        :root:not([data-theme="dark"]) #screen-weight .btn:not(.btn-secondary),
+        :root:not([data-theme="dark"]) #weight-modal .btn:not(.btn-secondary) { background: #6bb3e0 !important; box-shadow: 0 4px 14px rgba(122,189,229,.35) !important; }
+        :root:not([data-theme="dark"]) #weight-label { color: #ffffff !important; }
+        /* 体重变化文字：深色主题浅字、浅色主题深字 */
+        #weight-delta.w-down { color:#8ee6b8; } #weight-delta.w-up { color:#ffb3b3; } #weight-delta.w-flat { color:#bcd7ec; }
+        :root:not([data-theme="dark"]) #weight-delta.w-down { color:#177a4a; }
+        :root:not([data-theme="dark"]) #weight-delta.w-up { color:#c0392b; }
+        :root:not([data-theme="dark"]) #weight-delta.w-flat { color:#35617f; }
+
+        /* 经期圆环：浅化描边 */
+        :root:not([data-theme="dark"]) .cycle-ring { border-color: rgba(255,255,255,0.45); }
+
+        /* Toast：软糖白 */
+        :root:not([data-theme="dark"]) .toast { background: rgba(255,253,251,0.96); color: #666; box-shadow: 0 8px 24px rgba(255,182,193,0.28); }
+        :root:not([data-theme="dark"]) .toast-undo { color: #f28bab; border-left-color: #f0e2e8; }
+        /* ===== v27 极简首页：今日清单 + 底部标签栏 ===== */
+        .home-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:22px 24px 10px; }
+        #date-text { font-size:22px; font-weight:700; font-style:normal; color:var(--text-primary); opacity:1; letter-spacing:0; margin-top:0; }
+        #clock-big { font-size:15px; font-weight:600; letter-spacing:0; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+        .today-card { margin:0 16px; background:var(--bg-card-glass); border:1px solid var(--border-card); border-radius:22px;
+            overflow:hidden; backdrop-filter:blur(10px); box-shadow:var(--shadow-card); }
+        .trow { display:flex; align-items:center; gap:12px; min-height:66px; padding:8px 12px 8px 14px; cursor:pointer;
+            -webkit-tap-highlight-color:transparent; transition:background .15s; }
+        .trow:active { background:rgba(0,0,0,0.05); }
+        .trow + .trow { border-top:1px solid var(--border-light); }
+        .ticon { width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; }
+        .tname { font-size:15px; font-weight:600; color:var(--text-primary); width:54px; flex-shrink:0; }
+        .tstatus { flex:1; min-width:0; font-size:13px; color:var(--text-muted); text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tstatus.done { color:#22c55e; font-weight:600; }
+        .tbtn { flex-shrink:0; margin-left:6px; padding:8px 13px; border-radius:999px; font-size:13px; font-weight:600;
+            background:var(--accent-sleep); color:#fff; white-space:nowrap; }
+        .tbtn.ghost { background:rgba(148,163,184,0.18); color:var(--text-secondary); }
+        .tabbar { position:absolute; left:0; bottom:0; width:100%; height:calc(58px + env(safe-area-inset-bottom, 0px));
+            padding-bottom:env(safe-area-inset-bottom, 0px); display:flex; background:var(--bg-nav);
+            backdrop-filter:blur(14px); border-top:1px solid var(--border-light); z-index:60; }
+        .tabbar .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+            font-size:11px; font-weight:600; color:var(--text-muted); cursor:pointer; border:none; background:none; padding:0; font-family:var(--font-family); }
+        .tabbar .tab .ti { font-size:20px; line-height:1.2; opacity:.7; }
+        .tabbar .tab.active { color:var(--accent-sleep); }
+        .tabbar .tab.active .ti { opacity:1; }
+    </style>
+</head>
+<body>
+
+<div class="phone-screen" id="phone-bg">
+    <div class="phone-overlay"></div>
+    <div id="screen-home" class="screen home active" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:96px">
+        <div class="home-top">
+            <div class="date-small" id="date-text">--月--日 星期--</div>
+            <div class="time-big" id="clock-big">12:00</div>
+        </div>
+        <div class="backup-reminder" id="backup-banner" onclick="Data.export()">💾 已超过 7 天没备份了，点这里导出</div>
+        <div class="today-card" id="today-list"></div>
+    </div>
+
+    <div id="screen-sleep" class="screen">
+        <div class="app-nav"><button class="nav-btn" onclick="App.open('stats')">✕</button><span class="page-title">早睡打卡</span><div style="width:50px"></div></div>
+        <div class="content">
+            <div class="sleep-hero">
+                <div class="sleep-moon">🌙</div>
+                <div style="color:var(--text-sleep-hero);font-size:14px">连续早睡</div>
+                <div class="sleep-number"><span id="sleep-streak">0</span> 天</div>
+                <div style="font-size:22px;font-weight:700;color:#4C1D95;margin-top:4px;min-height:30px" id="sleep-duration"></div>
+                <div class="sleep-sub" id="sleep-sub-msg">坚持规律作息，让身体恢复更好</div>
+                <div style="color:var(--text-weekly);font-size:12px;margin-top:4px" id="sleep-weekly">本周: --</div>
+                <div class="sleep-stat-row">
+                    <div class="sleep-stat"><span>睡眠目标</span><b><input type="time" id="sleep-target" value="23:00" onchange="SleepApp.saveSettings()" style="background:transparent;border:none;color:var(--text-primary);font-weight:700;font-size:18px;width:90px;text-align:center"></b></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;grid-column:span 2" id="sleep-target-hint"></div>
+                    <div class="sleep-stat"><span>状态</span><b id="sleep-status-text">🌟 良好</b></div>
+                </div>
+            </div>
+            <div class="card" id="sleep-chart-card" style="padding:18px;margin-top:16px">
+                <div style="font-weight:700;color:var(--text-primary)">近7日睡眠记录</div>
+                <div class="sleep-chart" id="sleep-chart"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;justify-content:center">
+                <span style="font-size:13px;color:#64748B">📅</span>
+                <input type="date" id="sleep-custom-date" style="width:125px;padding:8px 8px;font-size:14px;margin:0">
+                <span style="font-size:13px;color:#64748B">⏰</span>
+                <input type="time" id="sleep-custom-time" style="width:110px;padding:8px 10px;font-size:14px;margin:0;text-align:center">
+                <span style="font-size:11px;color:#94A3B8">(留空=当前时间)</span>
+            </div>
+            <button class="btn" id="sleep-action-btn" style="background:var(--accent-sleep); color:#FFFFFF; box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);" onclick="SleepApp.mainAction()">
+                <span style="font-size:20px" id="sleep-btn-icon">😴</span> <span id="sleep-btn-text">我要睡了</span>
+            </button>
+            <div class="card">
+                <div class="cal-header"><span onclick="UI.changeMonth('sleep',-1)">◀</span><span id="sleep-month">--</span><span onclick="UI.changeMonth('sleep',1)">▶</span></div>
+                <div class="cal-grid" id="sleep-cal"></div>
+                <div style="text-align:center; color:#666; font-size:12px; margin-top:10px">💡 点击日历上的日期可管理记录</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-poop" class="screen">
+        <div class="app-nav"><button class="nav-btn" onclick="App.open('stats')">✕</button><span class="page-title">🌿 肠胃日记</span><div style="width:50px"></div></div>
+        <div class="content">
+            <div class="card" style="background:linear-gradient(135deg,rgba(120,80,30,.35),rgba(40,30,20,.8));">
+                <div style="font-size:13px;color:#cbb89d">今日肠胃状态</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+                    <div>
+                        <div id="poop-count" style="font-size:3rem;font-weight:800;color:#fff">0</div>
+                        <div style="color:#cbb89d">次排便记录</div>
+                    </div>
+                    <div style="font-size:55px">🌿</div>
+                </div>
+            </div>
+            <div class="card" style="padding:14px">
+                <div style="font-size:13px;color:#64748B;margin-bottom:10px">📊 近30天类型分布</div>
+                <div id="poop-chart" style="display:flex;gap:10px;height:32px;border-radius:8px;overflow:hidden"></div>
+                <div style="display:flex;gap:10px;margin-top:6px;font-size:11px;color:var(--text-muted)">
+                    <span style="flex:1">🪨偏硬</span><span style="flex:1">🍌正常</span><span style="flex:1">💧偏稀</span>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-size:13px;color:#64748B;margin-bottom:8px">选择今天的情况</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap;justify-content:center">
+                    <span style="font-size:12px;color:#94A3B8">⏰</span>
+                    <input type="date" id="poop-custom-date" style="width:130px;padding:6px 8px;font-size:13px;margin:0">
+                    <input type="time" id="poop-custom-time" style="width:100px;padding:6px 8px;font-size:13px;margin:0">
+                    <span style="font-size:11px;color:#94A3B8">(留空=现在)</span>
+                </div>
+                <div style="display:flex;gap:10px">
+                    <button class="btn" style="background:#40301f;flex:1;padding:12px;color:#fff" onclick="PoopApp.checkIn(1)">🪨<br><small>偏硬</small></button>
+                    <button class="btn" style="background:#40301f;flex:1;padding:12px;color:#fff" onclick="PoopApp.checkIn(2)">🍌<br><small>正常</small></button>
+                    <button class="btn" style="background:#40301f;flex:1;padding:12px;color:#fff" onclick="PoopApp.checkIn(3)">💧<br><small>偏稀</small></button>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight:bold;margin-bottom:10px;color:var(--text-secondary)">📅 肠胃记录</div>
+                <div class="cal-header"><span onclick="UI.changeMonth('poop',-1)">◀</span><span id="poop-month">--</span><span onclick="UI.changeMonth('poop',1)">▶</span></div>
+                <div class="cal-grid" id="poop-cal"></div>
+                <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:10px">🟤偏硬 · 🟢正常 · 🔵偏稀 · 点击日期查看历史记录</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-period" class="screen">
+        <div class="app-nav"><button class="nav-btn" onclick="App.open('stats')">✕</button><span class="page-title">🌸 女性健康</span><button class="nav-btn" style="font-size:20px" onclick="document.getElementById('period-settings-modal').classList.add('visible')">⚙️</button></div>
+        <div class="content">
+            <div class="card" style="text-align:center;background:var(--bg-period-dark-card);">
+                <div style="font-size:14px;color:#ffd1dc;font-weight:600">周期状态</div>
+                <div class="cycle-ring" id="period-ring" style="margin:18px auto">
+                    <div class="ring-label" id="ring-top-label">状态</div>
+                    <div class="ring-main" id="period-days-text">--</div>
+                    <div class="ring-sub" id="period-status-text">分析中...</div>
+                </div>
+            </div>
+
+            <button class="btn" style="background:var(--accent-period);box-shadow:0 4px 20px rgba(251,113,133,.4);margin-bottom:20px" id="period-btn" onclick="PeriodApp.toggleToday()">🩸 记录今天</button>
+
+            <!-- 经期结束总结卡片 -->
+            <div id="period-summary-card" style="display:none;background:linear-gradient(135deg,rgba(232,93,132,0.12),rgba(251,113,133,0.06));border:1px solid rgba(232,93,132,0.2);border-radius:18px;padding:16px 20px;margin-bottom:20px;text-align:center">
+                <div style="font-size:14px;color:#f06890;margin-bottom:6px;font-weight:600">🌸 本次经期总结</div>
+                <div style="display:flex;justify-content:center;gap:24px">
+                    <div><div style="font-size:28px;font-weight:700;color:#e85d84" id="period-summary-days">--</div><div style="font-size:12px;color:var(--text-muted)">持续天数</div></div>
+                    <div><div style="font-size:28px;font-weight:700;color:#e85d84" id="period-summary-start">--</div><div style="font-size:12px;color:var(--text-muted)">开始日期</div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="font-weight:bold;margin-bottom:12px;color:var(--text-secondary)">🌸 周期日历</div>
+                <div class="cal-header"><span onclick="UI.changeMonth('period',-1)">◀</span><span id="period-month">--</span><span onclick="UI.changeMonth('period',1)">▶</span></div>
+                <div class="cal-grid" id="period-cal"></div>
+                <div style="display:flex;gap:15px;margin-top:15px;justify-content:center;font-size:12px;color:#999">
+                    <div>● 经期</div><div>○ 预测</div><div>● 排卵</div><div style="font-size:11px;color:#888">· 症状标记</div>
+                </div>
+            </div>
+
+            <!-- 历次经期记录 -->
+            <div class="card" id="period-history-card" style="display:none">
+                <div style="font-weight:bold;margin-bottom:12px;color:var(--text-secondary);display:flex;justify-content:space-between">
+                    <span>📋 历次记录</span>
+                    <span id="period-history-count" style="font-size:12px;color:var(--text-muted)"></span>
+                </div>
+                <div id="period-history-list" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 体重记录 (v24 新增) ========== -->
+    <div id="screen-weight" class="screen">
+        <div class="app-nav"><button class="nav-btn" onclick="App.open('stats')">✕</button><span class="page-title">⚖️ 体重记录</span><div style="width:50px"></div></div>
+        <div class="content">
+            <div class="card" style="background:linear-gradient(135deg,rgba(42,135,200,.4),rgba(20,60,100,.85));text-align:center">
+                <div id="weight-label" style="font-size:13px;color:#bcd7ec">当前体重</div>
+                <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:4px">
+                    <div style="font-size:3rem;font-weight:800;color:#fff" id="weight-current">--</div>
+                    <div style="font-size:55px">⚖️</div>
+                </div>
+                <div style="font-size:13px;font-weight:600;margin-top:4px;min-height:20px" id="weight-delta">暂无记录</div>
+            </div>
+            <div class="card" style="padding:16px">
+                <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;text-align:center">⚖️ 记录体重（单位：斤）</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px">
+                    <button class="btn btn-secondary" style="width:56px;padding:12px 0;font-size:22px" onclick="WeightApp.nudgeScreen(-0.1)">−</button>
+                    <input type="number" id="weight-screen-input" step="0.1" inputmode="decimal" placeholder="0.0"
+                        style="width:130px;padding:10px 8px;font-size:26px;font-weight:700;margin:0;text-align:center;border-radius:12px;border:1px solid var(--border-input)">
+                    <button class="btn btn-secondary" style="width:56px;padding:12px 0;font-size:22px" onclick="WeightApp.nudgeScreen(0.1)">＋</button>
+                </div>
+                <button class="btn" style="background:#2A87C8;color:#fff;box-shadow:0 4px 20px rgba(42,135,200,.4)" onclick="WeightApp.screenSave()">💾 保存记录</button>
+                <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px">
+                    <span style="font-size:12px;color:var(--text-muted)">📅 补记日期</span>
+                    <input type="date" id="weight-custom-date" style="width:140px;padding:6px 8px;font-size:13px;margin:0;text-align:center">
+                    <span style="font-size:11px;color:var(--text-muted)">(留空=今天)</span>
+                </div>
+            </div>
+            <div class="card" style="padding:14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                    <div style="text-align:center;min-width:64px">
+                        <div style="font-size:11px;color:var(--text-muted)">BMI</div>
+                        <div style="font-size:20px;font-weight:700;margin-top:2px" id="weight-bmi">--</div>
+                    </div>
+                    <div style="font-size:13px;color:var(--text-muted)" id="weight-bmi-tag">填身高后计算</div>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <span style="font-size:12px;color:var(--text-muted)">📏 身高</span>
+                        <input type="number" id="weight-height-input" min="100" max="230" step="0.5" placeholder="--"
+                        onchange="WeightApp.saveHeight(this.value)"
+                        style="width:64px;padding:8px 6px;font-size:15px;margin:0;text-align:center;border-radius:10px;border:1px solid var(--border-input)">
+                        <span style="font-size:12px;color:var(--text-muted)">cm</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight:700;color:var(--text-primary);margin-bottom:8px">📈 近30天趋势（斤）</div>
+                <svg id="weight-trend-svg" viewBox="0 0 340 140" style="width:100%;height:auto;display:block"></svg>
+            </div>
+            <div class="card">
+                <div style="font-weight:bold;margin-bottom:4px;color:var(--text-secondary)">📋 历史记录</div>
+                <div id="weight-history-list" style="max-height:260px;overflow-y:auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 统计 ========== -->
+    <div id="screen-stats" class="screen">
+        <div class="app-nav"><div style="width:50px"></div><span class="page-title">📈 回顾</span><div style="width:50px"></div></div>
+        <div class="content">
+            <!-- 详细记录入口 -->
+            <div class="card" style="padding:4px 0;margin-bottom:14px">
+                <div onclick="App.open('sleep')" style="display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer">
+                    <div style="font-size:20px">😴</div>
+                    <div style="flex:1"><div style="font-size:15px;font-weight:600;color:var(--text-primary)">早睡</div><div style="font-size:12px;color:var(--text-muted)">日历 · 入睡目标</div></div>
+                    <div style="font-size:20px;color:var(--text-muted)">›</div>
+                </div>
+                <div onclick="App.open('poop')" style="display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border-top:1px solid var(--border-light)">
+                    <div style="font-size:20px">🚽</div>
+                    <div style="flex:1"><div style="font-size:15px;font-weight:600;color:var(--text-primary)">便便</div><div style="font-size:12px;color:var(--text-muted)">类型 · 补记 · 日历</div></div>
+                    <div style="font-size:20px;color:var(--text-muted)">›</div>
+                </div>
+                <div onclick="App.open('period')" style="display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border-top:1px solid var(--border-light)">
+                    <div style="font-size:20px">🌸</div>
+                    <div style="flex:1"><div style="font-size:15px;font-weight:600;color:var(--text-primary)">经期</div><div style="font-size:12px;color:var(--text-muted)">日历 · 症状 · 周期设置</div></div>
+                    <div style="font-size:20px;color:var(--text-muted)">›</div>
+                </div>
+                <div onclick="App.open('weight')" style="display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border-top:1px solid var(--border-light)">
+                    <div style="font-size:20px">⚖️</div>
+                    <div style="flex:1"><div style="font-size:15px;font-weight:600;color:var(--text-primary)">体重</div><div style="font-size:12px;color:var(--text-muted)">趋势 · 历史 · BMI</div></div>
+                    <div style="font-size:20px;color:var(--text-muted)">›</div>
+                </div>
+            </div>
+            <div class="card" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:12px" onclick="App.open('report')">
+                    <div>
+                        <div style="font-weight:700;color:var(--text-primary)">📄 阶段小结</div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">近 7 天 / 30 天的总结</div>
+                    </div>
+                    <div style="font-size:22px;color:var(--text-muted)">›</div>
+                </div>
+            <div class="card">
+                <div style="font-weight:700;color:var(--text-primary);margin-bottom:12px">😴 睡眠趋势 · 近30天</div>
+                <svg id="sleep-trend-svg" viewBox="0 0 340 132" style="width:100%;height:auto;display:block"></svg>
+                <div style="display:flex;justify-content:space-around;margin-top:8px;font-size:12px;color:#64748B">
+                    <span>日均 <b id="stat-avg-sleep" style="color:var(--text-primary)">--</b></span>
+                    <span>最长 <b id="stat-max-sleep" style="color:var(--text-primary)">--</b></span>
+                    <span>达标率 <b id="stat-rate-sleep" style="color:var(--text-primary)">--</b></span>
+                </div>
+                <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border-light)">
+                    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">入睡时间趋势（近14天 · 绿=达标 红=晚睡）</div>
+                    <svg id="sleep-bedtime-svg" viewBox="0 0 340 80" style="width:100%;height:auto;display:block"></svg>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight:700;color:var(--text-primary);margin-bottom:12px">🌿 肠胃 · 近30天类型分布</div>
+                <div id="stats-poop-chart" style="display:flex;gap:6px;height:36px;border-radius:10px;overflow:hidden;margin-bottom:8px"></div>
+                <div style="display:flex;gap:12px;font-size:12px;color:#64748B;flex-wrap:wrap">
+                    <span>🪨 偏硬 <b id="stat-hard" style="color:var(--text-primary)">0</b>次</span>
+                    <span>🍌 正常 <b id="stat-normal" style="color:var(--text-primary)">0</b>次</span>
+                    <span>💧 偏稀 <b id="stat-loose" style="color:var(--text-primary)">0</b>次</span>
+                    <span>📅 记录 <b id="stat-poop-days" style="color:var(--text-primary)">0</b>天</span>
+                </div>
+                <div style="margin-top:8px;display:flex;align-items:center;gap:6px">
+                    <span style="font-size:12px;color:var(--text-muted)">📈 日均排便</span>
+                    <b id="stat-poop-daily-avg" style="color:var(--text-primary);font-size:14px">--</b>
+                    <span style="font-size:11px;color:var(--text-muted)">次/天</span>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight:700;color:var(--text-primary);margin-bottom:12px">🌸 经期 · 周期记录</div>
+                <div id="stat-period-cycles" style="display:flex;gap:10px;flex-wrap:wrap">
+                    <div style="flex:1;min-width:80px;background:rgba(232,93,132,0.08);border-radius:14px;padding:14px;text-align:center">
+                        <div style="font-size:12px;color:var(--text-muted)">最近周期</div>
+                        <div style="font-size:28px;font-weight:700;color:#E85D84" id="stat-last-cycle">--</div>
+                        <div style="font-size:11px;color:var(--text-muted)">天</div>
+                    </div>
+                    <div style="flex:1;min-width:80px;background:rgba(232,93,132,0.08);border-radius:14px;padding:14px;text-align:center">
+                        <div style="font-size:12px;color:var(--text-muted)">平均周期</div>
+                        <div style="font-size:28px;font-weight:700;color:#E85D84" id="stat-avg-cycle">--</div>
+                        <div style="font-size:11px;color:var(--text-muted)">天</div>
+                    </div>
+                    <div style="flex:1;min-width:80px;background:rgba(232,93,132,0.08);border-radius:14px;padding:14px;text-align:center">
+                        <div style="font-size:12px;color:var(--text-muted)">今年次数</div>
+                        <div style="font-size:28px;font-weight:700;color:#E85D84" id="stat-period-count">--</div>
+                        <div style="font-size:11px;color:var(--text-muted)">次</div>
+                    </div>
+                </div>
+            </div>
+            <!-- 喝水：点杯子可增减，用来改正首页的计数 -->
+            <div class="card" id="water-card" style="padding:14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <span style="font-size:13px;color:#64748B">💧 喝水（点杯子增减）</span>
+                    <span id="water-count-text" style="font-size:12px;color:var(--text-muted);font-weight:600">0 / 8 杯</span>
+                </div>
+                <div id="water-cups" style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap"></div>
+                <div id="water-tip" style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px">
+                    点击杯子记录饮水（每杯约 200ml）
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight:700;color:var(--text-primary);margin-bottom:12px">🏆 坚持记录</div>
+                <div style="display:flex;gap:10px">
+                    <div style="flex:1;background:rgba(139,124,246,0.08);border-radius:14px;padding:14px;text-align:center">
+                        <div style="font-size:12px;color:var(--text-muted)">当前连续</div>
+                        <div style="font-size:28px;font-weight:700;color:#7C6FF0" id="stat-streak-now">--</div>
+                        <div style="font-size:11px;color:var(--text-muted)">天</div>
+                    </div>
+                    <div style="flex:1;background:rgba(139,124,246,0.08);border-radius:14px;padding:14px;text-align:center">
+                        <div style="font-size:12px;color:var(--text-muted)">历史最长</div>
+                        <div style="font-size:28px;font-weight:700;color:#7C6FF0" id="stat-streak-max">--</div>
+                        <div style="font-size:11px;color:var(--text-muted)">天</div>
+                    </div>
+                    <div style="flex:1;background:rgba(139,124,246,0.08);border-radius:14px;padding:14px;text-align:center">
+                        <div style="font-size:12px;color:var(--text-muted)">总打卡</div>
+                        <div style="font-size:28px;font-weight:700;color:#7C6FF0" id="stat-total-days">--</div>
+                        <div style="font-size:11px;color:var(--text-muted)">天</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- ========== 健康报告 ========== -->
+    <div id="screen-report" class="screen">
+        <div class="app-nav"><button class="nav-btn" onclick="App.open('stats')">✕</button><span class="page-title">📄 健康报告</span><div style="width:50px"></div></div>
+        <div class="content">
+            <div style="display:flex;gap:8px;margin-bottom:14px">
+                <button style="flex:1;padding:9px 0;border:1px solid var(--border-light);border-radius:10px;background:transparent;color:var(--text-secondary);font-size:13px;font-weight:600;cursor:pointer" onclick="ReportApp.setRange(7)" id="report-range-7">近7天</button>
+                <button style="flex:1;padding:9px 0;border:1px solid var(--border-light);border-radius:10px;background:transparent;color:var(--text-secondary);font-size:13px;font-weight:600;cursor:pointer" onclick="ReportApp.setRange(30)" id="report-range-30">近30天</button>
+                <button style="flex:1;padding:9px 0;border:1px solid var(--border-light);border-radius:10px;background:transparent;color:var(--text-secondary);font-size:13px;font-weight:600;cursor:pointer" onclick="ReportApp.setRange(0)" id="report-range-0">全部</button>
+            </div>
+            <div id="report-body"></div>
+        </div>
+    </div>
+
+<div id="screen-settings" class="screen">
+        <div class="app-nav"><div style="width:50px"></div><span class="page-title">系统设置</span><div style="width:50px"></div></div>
+        <div class="content" style="position:absolute;top:54px;bottom:0;left:0;right:0;overflow-y:auto;padding:20px;padding-bottom:100px;-webkit-overflow-scrolling:touch;z-index:1">
+            <div class="card">
+                <h3 style="color:var(--text-primary);margin-top:0">个性化</h3>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+                    <span style="color:var(--text-primary);font-size:15px">🌓 深色模式</span>
+                    <button id="theme-toggle-btn" class="btn btn-secondary" style="width:auto;padding:10px 20px" onclick="Theme.toggle()">🌙 开启深色</button>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+                    <span style="color:var(--text-primary);font-size:15px">🔔 睡前提醒</span>
+                    <span>
+                        <span id="notify-status" style="font-size:12px;color:var(--text-muted);margin-right:8px"></span>
+                        <button id="notify-toggle-btn" class="btn btn-secondary" style="width:auto;padding:10px 16px" onclick="Notify.requestPermission()">开启通知</button>
+                    </span>
+                </div>
+                <label class="btn btn-secondary" style="margin-top:10px">更换壁纸<input type="file" accept="image/*" style="display:none" onchange="SettingsApp.uploadWallpaper(this)"></label>
+                <button class="btn btn-secondary" style="margin-top:10px" onclick="SettingsApp.resetWallpaper()">恢复默认壁纸</button>
+            
+            </div>
+            <div class="card">
+                <h3 style="color:var(--text-primary);margin-top:0">数据管理</h3>
+                <button class="btn btn-secondary" onclick="Data.export()">📤 导出JSON备份</button>
+                <button class="btn btn-secondary" style="margin-top:6px" onclick="Data.exportCSV()">📊 导出CSV表格</button>
+                <label class="btn btn-secondary" style="margin-top:10px" for="import-health-input">📥 导入备份文件</label>
+                <button class="btn btn-secondary" style="margin-top:14px" onclick="Data.restoreSnapshot()">恢复导入前数据快照</button>
+                <button class="btn" style="background:rgba(220,38,38,0.2);color:#ef4444;margin-top:20px;border:1px solid rgba(220,38,38,0.3)" onclick="Data.clear()">⚠️ 清空所有数据</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="period-settings-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="color:var(--text-secondary);margin-top:0">周期设置</h3>
+            <div style="margin-bottom:15px">
+                <label style="color:var(--text-muted);font-size:12px">月经周期 (两次开始日期的间隔)</label>
+                <input type="number" id="cycle-len" value="28">
+            </div>
+            <div style="margin-bottom:20px">
+                <label style="color:var(--text-muted);font-size:12px">经期持续天数</label>
+                <input type="number" id="period-len" value="5">
+            </div>
+            <button class="btn" style="background:var(--accent-period)" onclick="PeriodApp.saveSettings()">保存</button>
+            <button class="btn btn-secondary" style="margin-top:10px" onclick="document.getElementById('period-settings-modal').classList.remove('visible')">取消</button>
+        </div>
+    </div>
+
+    <!-- 经期症状标记弹窗 -->
+    <div id="symptom-modal" class="modal" onclick="if(event.target===this)PeriodApp.closeSymptom()">
+        <div class="modal-content" style="text-align:center">
+            <h3 style="color:var(--text-secondary);margin:0 0 4px">症状标记</h3>
+            <div id="symptom-date-label" style="font-size:13px;color:var(--text-muted);margin-bottom:12px"></div>
+            <div id="symptom-btns" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px"></div>
+            <button class="btn btn-secondary" style="width:100%;margin-top:4px" onclick="PeriodApp.closeSymptom()">关闭</button>
+        </div>
+    </div>
+    <div id="data-manage-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="color:var(--text-secondary);margin-top:0" id="manage-title">管理记录</h3>
+            <div id="manage-list" style="margin-bottom:20px">
+                </div>
+            <button class="btn btn-secondary" onclick="document.getElementById('data-manage-modal').classList.remove('visible')">关闭</button>
+        </div>
+    </div>
+
+    <!-- 八分饱快捷录入弹窗（v27：自动判断餐次，4 个大按钮，点一下就记完） -->
+    <div id="fullness-modal" class="modal" onclick="if(event.target===this)FullnessApp.closeModal()">
+        <div class="modal-content" style="text-align:center;max-height:85%">
+            <h3 style="color:var(--text-primary);margin-top:0">🍽️ 这餐吃得怎样？</h3>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px" id="fullness-meal-label">吃得怎么样？</div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap" id="fullness-meal-btns">
+                <button class="btn btn-secondary" style="width:auto;padding:9px 18px;font-size:14px" onclick="FullnessApp.setMeal(1,this)">早餐</button>
+                <button class="btn btn-secondary" style="width:auto;padding:9px 18px;font-size:14px" onclick="FullnessApp.setMeal(2,this)">午餐</button>
+                <button class="btn btn-secondary" style="width:auto;padding:9px 18px;font-size:14px" onclick="FullnessApp.setMeal(3,this)">晚餐</button>
+            </div>
+            <div style="margin-bottom:16px" id="fullness-score-area">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">8 分 = 不饿不撑，最理想</div>
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap" id="fullness-levels"></div>
+            </div>
+            <div style="border-top:1px solid var(--border-light);padding-top:10px;margin-top:8px;display:none" id="fullness-today-list">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">📋 今日已记录</div>
+                <div id="fullness-today-items" style="max-height:120px;overflow-y:auto"></div>
+            </div>
+            <button class="btn btn-secondary" style="display:block;width:auto;padding:8px 24px;margin:10px auto 0;font-size:13px" onclick="FullnessApp.closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <!-- 体重快捷录入弹窗 (v24) -->
+    <div id="weight-modal" class="modal" onclick="if(event.target===this)WeightApp.closeModal()">
+        <div class="modal-content" style="text-align:center">
+            <h3 style="color:var(--text-primary);margin-top:0">⚖️ 记录今日体重</h3>
+            <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 6px">
+                <button class="btn btn-secondary" style="width:52px;padding:10px 0;font-size:20px" onclick="WeightApp.nudge(-0.1)">−</button>
+                <input type="number" id="weight-modal-input" step="0.1" inputmode="decimal"
+                    style="width:120px;padding:10px 8px;font-size:22px;font-weight:700;margin:0;text-align:center;border-radius:12px;border:1px solid var(--border-input)">
+                <button class="btn btn-secondary" style="width:52px;padding:10px 0;font-size:20px" onclick="WeightApp.nudge(0.1)">＋</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px">单位：斤 · 可直接输入 · 步进 0.1</div>
+            <button class="btn" style="background:#2A87C8;color:#fff" onclick="WeightApp.modalSave()">💾 保存</button>
+            <button class="btn btn-secondary" style="width:auto;padding:8px 16px;margin-top:10px;font-size:13px" onclick="WeightApp.closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <!-- 底部标签栏（v27）：今天=记录，回顾=看数据，设置 -->
+    <div class="tabbar" id="tabbar">
+        <button class="tab active" id="tab-home" onclick="App.home()"><span class="ti">✅</span>今天</button>
+        <button class="tab" id="tab-stats" onclick="App.open('stats')"><span class="ti">📈</span>回顾</button>
+        <button class="tab" id="tab-settings" onclick="App.open('settings')"><span class="ti">⚙️</span>设置</button>
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toast-msg">提示信息</span>
+        <span id="toast-undo" class="toast-undo" style="display:none">撤销</span>
+    </div>
+
+    <!-- 专用导入文件输入框 -->
+    <input type="file" id="import-health-input" accept=".gz,.json" style="display:none">
+</div>
+
+<script>
+    /* --- 核心工具库 --- */
+    const DB = { 
+        get: (k,d)=>{try{const raw=localStorage.getItem(k);return raw===null?d:JSON.parse(raw)}catch(e){console.warn('DB.get key='+k+' corrupt, using default');return d}}, 
+        set: (k,v)=>localStorage.setItem(k,JSON.stringify(v)), 
+        today: ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+        formatDate: (d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+    };
+    
+    const UI = { 
+        // 增强版 Toast，支持 Undo 回调
+        toast: (msg, undoCallback)=>{
+            const t = document.getElementById('toast');
+            const tm = document.getElementById('toast-msg');
+            const tu = document.getElementById('toast-undo');
+            
+            tm.innerText = msg;
+            t.classList.add('show');
+            
+            // 如果有撤销回调，显示撤销按钮
+            if(undoCallback) {
+                tu.style.display = 'inline';
+                tu.onclick = () => {
+                    undoCallback();
+                    t.classList.remove('show');
+                };
+            } else {
+                tu.style.display = 'none';
+            }
+
+            if(UI.timer) clearTimeout(UI.timer);
+            UI.timer = setTimeout(()=>t.classList.remove('show'), 3000);
+        },
+        changeMonth: (app,off)=>{
+            const d=App.dates[app]; d.setMonth(d.getMonth()+off);
+            if(app==='sleep') SleepApp.render();
+            if(app==='poop') PoopApp.render();
+            if(app==='period') PeriodApp.render();
+        },
+        renderCal: (el,title,date,cb)=>{
+            document.getElementById(title).innerText=`${date.getFullYear()}年 ${date.getMonth()+1}月`;
+            const g=document.getElementById(el); g.innerHTML='';
+            // 星期表头
+            ['日','一','二','三','四','五','六'].forEach(w=>{
+                const h=document.createElement('div');
+                h.innerText=w;
+                h.style.cssText='font-size:10px;color:var(--text-muted);text-align:center;padding:0 0 4px;font-weight:600;opacity:0.6';
+                g.appendChild(h);
+            });
+            const f=new Date(date.getFullYear(),date.getMonth(),1).getDay();
+            const n=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+            for(let i=0;i<f;i++) g.appendChild(document.createElement('div'));
+            for(let d=1;d<=n;d++){
+                const c=document.createElement('div'); c.className='cal-cell'; c.innerText=d;
+                const ds=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                if(ds===DB.today()) c.classList.add('today');
+                cb(c,ds);
+                g.appendChild(c);
+            }
+        },
+        // 打开数据管理弹窗
+        showManageModal: (title, items, onDelete) => {
+            document.getElementById('manage-title').innerText = title;
+            const list = document.getElementById('manage-list');
+            list.innerHTML = '';
+            if(items.length === 0) {
+                list.innerHTML = '<div style="color:#666;text-align:center;padding:20px">暂无记录</div>';
+            } else {
+                items.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'data-list-item';
+                    div.innerHTML = `<span>${item.label}</span>`;
+                    const btn = document.createElement('button');
+                    btn.className = 'del-btn';
+                    btn.innerText = '🗑️ 删除';
+                    btn.onclick = () => {
+                        if(confirm('确定删除这条记录吗？')) {
+                            onDelete(item.originalIndex);
+                            // 重新渲染列表和App
+                            div.remove();
+                        }
+                    };
+                    div.appendChild(btn);
+                    list.appendChild(div);
+                });
+            }
+            document.getElementById('data-manage-modal').classList.add('visible');
+        }
+    };
+
+    /* --- 首页「今天」清单（v27）：所有记录动作都在这一张清单里，点一下就记，不催不评分 --- */
+    const Dashboard = {
+        // 一行 = 图标 + 名称 + 今天的状态 + 一个动作按钮
+        _row: (icon, bg, name, status, btn, action, done, ghost)=>{
+            return '<div class="trow" onclick="'+action+'">'
+                +'<div class="ticon" style="background:'+bg+'">'+icon+'</div>'
+                +'<div class="tname">'+name+'</div>'
+                +'<div class="tstatus'+(done?' done':'')+'">'+status+'</div>'
+                +'<div class="tbtn'+(ghost?' ghost':'')+'">'+btn+'</div>'
+                +'</div>';
+        },
+
+        refresh: ()=>{
+            const list=document.getElementById('today-list');
+            if(!list) return;
+            const today=DB.today();
+            const rows=[];
+
+            // 睡眠：晚上点「我要睡了」，早上同一个位置的按钮变成「我起床了」
+            const sleepRecs=DB.get('sleep_data',[]).map(SleepApp.normalizeRecord);
+            const pending=sleepRecs.find(r=>r.bedTime&&!r.wakeTime);
+            const slept=sleepRecs.find(r=>r.date===today&&r.bedTime&&r.wakeTime);
+            if(pending){
+                rows.push(Dashboard._row('😴','#B8AEFF','睡眠',pending.bedTime+' 入睡','我起床了','Dashboard.wakeUp()',false,false));
+            }else if(slept){
+                rows.push(Dashboard._row('😴','#B8AEFF','睡眠','睡了 '+SleepApp.formatShort(slept.duration),'我要睡了','Dashboard.sleep()',true,false));
+            }else{
+                rows.push(Dashboard._row('😴','#B8AEFF','睡眠','—','我要睡了','Dashboard.sleep()',false,false));
+            }
+
+            // 便便：点一下记一次（正常型；其它类型在「回顾 → 便便」里选）
+            const pr=DB.get('poop_data',[]).filter(x=>x.date===today).length;
+            rows.push(Dashboard._row('🚽','#72C894','便便',pr?('今日 '+pr+' 次'):'—',pr?'再记一次':'记一次','Dashboard.poop()',pr>0,pr>0));
+
+            // 八分饱：显示今天各餐，如「早8 午9」
+            const fToday=DB.get('fullness_data',[]).filter(x=>x.date===today).reverse();
+            const mealShort={1:'早',2:'午',3:'晚'};
+            const fTxt=fToday.map(x=>(mealShort[x.meal]||'餐')+x.level).join(' ');
+            rows.push(Dashboard._row('🍽️','#F7C873','八分饱',fTxt||'—',fTxt?'再记一餐':'记一餐','Dashboard.fullness()',fTxt.length>0,fTxt.length>0));
+
+            // 喝水：点一下 +1 杯
+            const wToday=DB.get('water_data',{})[today]||0;
+            const wOk=wToday>=WaterApp.CUPS;
+            rows.push(Dashboard._row('💧','#8FD3F4','喝水',wToday+' / '+WaterApp.CUPS+' 杯',wOk?'已喝够':'+1 杯','Dashboard.water()',wOk,wOk));
+
+            // 体重：显示最近一次（斤）
+            const wLast=WeightApp.latest();
+            let wTxt='—', wDone=false;
+            if(wLast){
+                const dAgo=Math.round((new Date(today)-new Date(wLast.date))/86400000);
+                wTxt=WeightApp.fmt(wLast.kg)+' 斤'+(dAgo>0?' · '+dAgo+'天前':'');
+                wDone=(dAgo===0);
+            }
+            rows.push(Dashboard._row('⚖️','#C9B8F0','体重',wTxt,wDone?'再记一次':'记录','Dashboard.weight()',wDone,wDone));
+
+            // 经期：来的时候每天点一下
+            const pd=DB.get('period_dates',[]);
+            const inPeriod=pd.includes(today);
+            let pStatus='—', pBtn='来了';
+            if(inPeriod){
+                let n=1; const c=new Date(today);
+                while(true){ c.setDate(c.getDate()-1); if(pd.includes(DB.formatDate(c))) n++; else break; }
+                pStatus='经期第 '+n+' 天'; pBtn='经期中 ✓';
+            }else{
+                const yd=new Date(); yd.setDate(yd.getDate()-1);
+                if(pd.includes(DB.formatDate(yd))){ pStatus='昨天还是经期'; pBtn='今天还有'; }
+                else if(pd.length){
+                    const cyc=DB.get('period_settings',{cycle:28,duration:5}).cycle;
+                    const sorted=[...pd].sort();
+                    let bs=sorted[sorted.length-1];
+                    for(let i=sorted.length-1;i>0;i--){
+                        if((new Date(sorted[i])-new Date(sorted[i-1]))/86400000>10) break;
+                        bs=sorted[i-1];
+                    }
+                    const ns=new Date(bs); ns.setDate(ns.getDate()+cyc);
+                    const dl=Math.ceil((ns-new Date())/86400000);
+                    if(dl>0) pStatus='约 '+dl+' 天后';
+                }
+            }
+            rows.push(Dashboard._row('🩸','#F595B3','经期',pStatus,pBtn,'Dashboard.period()',inPeriod,false));
+
+            list.innerHTML=rows.join('');
+
+            // 备份提醒：只在超过 7 天没备份时出现
+            const lb=localStorage.getItem('last_backup');
+            const banner=document.getElementById('backup-banner');
+            if(banner){
+                if(!lb||(Date.now()-Number(lb))>604800000) banner.classList.add('show');
+                else banner.classList.remove('show');
+            }
+        },
+
+        /* ── 清单上每个按钮对应的动作 ── */
+        sleep: ()=>{ SleepApp.checkIn(); Dashboard.refresh(); },
+        wakeUp: ()=>{ SleepApp.wakeUp(); Dashboard.refresh(); },
+        poop: ()=>{ PoopApp.checkIn(2); Dashboard.refresh(); },
+        fullness: ()=>{ FullnessApp.quickRecord(); },
+        weight: ()=>{ WeightApp.quickRecord(); },
+        period: ()=>{ PeriodApp.toggleToday(); Dashboard.refresh(); },
+        water: ()=>{
+            const t=DB.today();
+            const cur=DB.get('water_data',{})[t]||0;
+            if(cur>=WaterApp.CUPS){ UI.toast('今天已经喝够 '+WaterApp.CUPS+' 杯啦 💧'); return; }
+            WaterApp.toggle(cur);
+            Dashboard.refresh();
+            UI.toast('💧 第 '+(cur+1)+' 杯水', ()=>{
+                const nd=DB.get('water_data',{});
+                const n=(nd[t]||0)-1;
+                if(n<=0) delete nd[t]; else nd[t]=n;
+                DB.set('water_data',nd);
+                WaterApp.render();
+                Dashboard.refresh();
+            });
+        },
+    };
+const App = { 
+        dates: {sleep:new Date(), poop:new Date(), period:new Date(), stats:new Date()},
+        // 底部标签栏高亮：home / stats / settings
+        tab: (name)=>{
+            ['home','stats','settings'].forEach(n=>{
+                const el=document.getElementById('tab-'+n);
+                if(el) el.classList.toggle('active', n===name);
+            });
+        },
+        open: (id)=>{
+            if(id==='home'){ App.home(); return; }
+            document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+            document.getElementById(`screen-${id}`).classList.add('active');
+            if(id==='stats'||id==='settings') App.tab(id);
+            // 渲染特定App逻辑
+            if(id==='sleep') SleepApp.render();
+            if(id==='poop') PoopApp.render();
+            if(id==='period') PeriodApp.render();
+            if(id==='weight') WeightApp.open();
+            if(id==='stats') { StatsApp.render(); WaterApp.render(); }
+            if(id==='report') ReportApp.setRange(ReportApp.range);
+
+        },
+        home: ()=>{
+            document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+            document.getElementById('screen-home').classList.add('active');
+            App.tab('home');
+            Dashboard.refresh();
+        },
+        init: ()=>{
+            const wp=localStorage.getItem('health_os_wallpaper');
+            const bg=document.getElementById('phone-bg');
+            if(wp && bg){
+                try { bg.style.backgroundImage = "url("+wp+")"; } catch(e) {}
+            }
+            try { Dashboard.refresh(); } catch(e) {}
+        }
+    };
+
+    /* --- 睡眠模块 --- */
+    const SleepApp = {
+        formatDuration: (mins) => {
+            if (!mins && mins !== 0) return '';
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            return h + '小时' + (m > 0 ? m + '分钟' : '');
+        },
+        isOnTime: (bedTime, target) => {
+            if (!bedTime || !target) return true;
+            const [bh, bm] = bedTime.split(':').map(Number);
+            const [th, tm] = target.split(':').map(Number);
+            if (th < 12) {
+                // 目标是凌晨（如 00:00）：晚间入睡一定达标，凌晨入睡比较时刻
+                if (bh >= 12) return true;
+                return (bh * 60 + bm) <= (th * 60 + tm);
+            } else {
+                // 目标是晚间（如 23:00）：凌晨入睡是熬夜，晚间入睡比较时刻
+                if (bh < 12) return false;
+                return (bh * 60 + bm) <= (th * 60 + tm);
+            }
+        },
+        formatShort: (mins) => {
+            if (!mins && mins !== 0) return '--';
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            return h + 'h' + (m > 0 ? m + 'm' : '');
+        },
+        normalizeRecord: (r) => {
+            if (r.time && !r.bedTime) return { date: r.date, bedTime: r.time, wakeTime: r.wakeTime || null, duration: r.duration || null, _tempDate: r._tempDate || r.date };
+            if (!r._tempDate) r._tempDate = r.date;
+            return r;
+        },
+        mainAction: ()=>{
+            const d = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+            // 优先找"已入睡但未起床"的记录，其次看今天
+            const pending = d.find(r => r.bedTime && !r.wakeTime);
+            if (pending) {
+                SleepApp.wakeUp();
+            } else {
+                SleepApp.checkIn();
+            }
+        },
+        checkIn: ()=>{
+            var d = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+            // 如果有任何未起床的记录，先起床
+            const pending = d.find(r => r.bedTime && !r.wakeTime);
+            if (pending) return UI.toast('还有未完成的睡眠记录（' + pending.date + '），请先起床');
+            const dateEl = document.getElementById('sleep-custom-date');
+            // 入睡日期作为草稿暂存，起床时会用真实的醒来日期覆盖
+            let recDate = DB.today();
+            if (dateEl && dateEl.value) { recDate = dateEl.value; dateEl.value = ''; }
+            const customEl = document.getElementById('sleep-custom-time');
+            const bedTime = (customEl && customEl.value) ? customEl.value : new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit', hourCycle:'h23'});
+            if (customEl) customEl.value = '';
+                        const recTs = Date.now()+Math.floor(Math.random()*1000); d.unshift({date: recDate, bedTime: bedTime, _tempDate: recDate, ts: recTs});
+            DB.set('sleep_data', d);
+            SleepApp.render();
+            UI.toast('晚安，祝你好梦 💤', () => {
+                const nd = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+                const ex = nd.find(r => r.ts === recTs);
+                if (ex) { ex.bedTime = null; ex.wakeTime = null; ex.duration = null; }
+                DB.set('sleep_data', nd);
+                SleepApp.render();
+                Dashboard.refresh();
+                UI.toast('已撤销打卡');
+            });
+        },
+        wakeUp: ()=>{
+            var d = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+            const today = DB.today();
+            const dateEl = document.getElementById('sleep-custom-date');
+            // 醒来日期：手动选择优先，否则用今天
+            const wakeDate = (dateEl && dateEl.value) ? dateEl.value : today;
+            let existing = null;
+            if (dateEl && dateEl.value) {
+                existing = d.find(r => r.date === dateEl.value && r.bedTime && !r.wakeTime);
+                dateEl.value = '';
+            }
+            if (!existing) {
+                existing = d.find(r => r.bedTime && !r.wakeTime);
+            }
+            if (!existing || !existing.bedTime) return UI.toast('请先打卡入睡时间');
+            if (existing.wakeTime) return UI.toast('该日期已记录过起床时间');
+            // 核心规则：无论是否跨日，睡眠数据归属到醒来那天
+            existing.date = wakeDate;
+            const savedTs = existing.ts || null;
+            const savedTempDate = existing._tempDate || existing.date;
+            const customEl = document.getElementById('sleep-custom-time');
+            const wakeTime = (customEl && customEl.value) ? customEl.value : new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit', hourCycle:'h23'});
+            if (customEl) customEl.value = '';
+            existing.wakeTime = wakeTime;
+            const bedParts = existing.bedTime.split(':').map(Number);
+            const wakeParts = wakeTime.split(':').map(Number);
+            let bedMin = bedParts[0] * 60 + bedParts[1];
+            let wakeMin = wakeParts[0] * 60 + wakeParts[1];
+            if (wakeMin <= bedMin) wakeMin += 24 * 60;
+            existing.duration = wakeMin - bedMin;
+            DB.set('sleep_data', d);
+            SleepApp.render();
+            UI.toast('早上好！睡了 ' + SleepApp.formatDuration(existing.duration), () => {
+                const nd = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+                const ex = savedTs ? nd.find(r => r.ts === savedTs) : nd.find(r => r.date === existing.date && r.bedTime === existing.bedTime);
+                if (ex) { ex.wakeTime = null; ex.duration = null; ex.date = savedTempDate; }
+                DB.set('sleep_data', nd);
+                SleepApp.render();
+                Dashboard.refresh();
+                UI.toast('已撤销起床记录');
+            });
+        },
+        suggestTarget: ()=>{ const sd=DB.get('sleep_data',[]).map(SleepApp.normalizeRecord).filter(r=>r.bedTime); if(sd.length<5)return null; const last14=sd.slice(-14); const mins=last14.map(r=>{const[p,q]=r.bedTime.split(':').map(Number);return p*60+q;}); const avg=mins.reduce((a,b)=>a+b,0)/mins.length; const avgStr=String(Math.floor(avg/60)).padStart(2,'0')+':'+String(Math.floor(avg%60)).padStart(2,'0'); let sugg=Math.round(avg/15)*15-15; if(sugg<22*60)sugg=22*60; const suggStr=String(Math.floor(sugg/60)).padStart(2,'0')+':'+String(Math.floor(sugg%60)).padStart(2,'0'); return {avg:avgStr,sugg:suggStr}; },
+    saveSettings: ()=>{
+            DB.set('sleep_target', document.getElementById('sleep-target').value);
+            UI.toast('目标已更新');
+            SleepApp.render();
+        },
+        render: ()=>{
+            const rawData = DB.get('sleep_data', []);
+            const d = rawData.map(SleepApp.normalizeRecord);
+            const t = DB.get('sleep_target', '23:00');
+            const today = DB.today();
+            // 优先展示"已入睡但未起床"的记录（不限日期），其次是今天的完整记录
+            const pendingRec = d.find(r => r.bedTime && !r.wakeTime);
+            const todayRec = d.find(r => r.date === today);
+            const heroRec = pendingRec || (todayRec && todayRec.bedTime && todayRec.wakeTime ? todayRec : null);
+
+            document.getElementById('sleep-target').value = t; const sugg=SleepApp.suggestTarget(); const hintEl=document.getElementById('sleep-target-hint'); if(hintEl){ if(sugg){hintEl.innerHTML='近14天平均入睡 '+sugg.avg+'，建议目标设为 <b style="color:var(--accent)">'+sugg.sugg+'</b>';}else{hintEl.innerHTML='';} }
+
+            // 连续打卡
+            let streak = 0;
+            const recordMap = new Set(d.filter(r => r.bedTime).map(r => r.date));
+            let checkDate = new Date();
+            if (!recordMap.has(DB.formatDate(checkDate))) checkDate.setDate(checkDate.getDate() - 1);
+            while (recordMap.has(DB.formatDate(checkDate))) {
+                streak++;
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+            document.getElementById('sleep-streak').innerText = streak;
+
+            // 时长显示 + 按钮状态
+            const durEl = document.getElementById('sleep-duration');
+            const subEl = document.getElementById('sleep-sub-msg');
+            const btnIcon = document.getElementById('sleep-btn-icon');
+            const btnText = document.getElementById('sleep-btn-text');
+            const statusText = document.getElementById('sleep-status-text');
+            const actionBtn = document.getElementById('sleep-action-btn');
+
+            if (heroRec && heroRec.bedTime && heroRec.wakeTime && heroRec.duration) {
+                if (durEl) durEl.innerText = (heroRec.date !== today ? '📅 ' + heroRec.date + '  ' : '') + '昨晚睡了 ' + SleepApp.formatDuration(heroRec.duration);
+                if (subEl) subEl.innerText = heroRec.bedTime + ' 入睡  →  ' + heroRec.wakeTime + ' 起床';
+                if (btnIcon) btnIcon.innerText = '✅';
+                if (btnText) btnText.innerText = '已记录 ' + SleepApp.formatShort(heroRec.duration);
+                if (statusText) statusText.innerText = heroRec.duration >= 420 ? '🌟 充足' : heroRec.duration >= 360 ? '👍 还行' : '🌙 偏少';
+                if (actionBtn) actionBtn.style.background = '#6D6D7A';
+            } else if (heroRec && heroRec.bedTime) {
+                if (durEl) durEl.innerText = (heroRec.date !== today ? '📅 ' + heroRec.date + '  ' : '') + heroRec.bedTime + ' 入睡';
+                if (subEl) subEl.innerText = '还没起床？醒来记得打卡 ☀️';
+                if (btnIcon) btnIcon.innerText = '☀️';
+                if (btnText) btnText.innerText = '我起床了';
+                if (statusText) statusText.innerText = '💤 安睡中';
+                if (actionBtn) actionBtn.style.background = 'var(--accent-sleep)';
+            } else {
+                if (durEl) durEl.innerText = '';
+                if (subEl) subEl.innerText = '坚持规律作息，让身体恢复更好';
+                if (btnIcon) btnIcon.innerText = '😴';
+                if (btnText) btnText.innerText = '我要睡了';
+                if (statusText) statusText.innerText = '🌟 良好';
+                if (actionBtn) actionBtn.style.background = 'var(--accent-sleep)';
+            }
+
+            // 本周摘要
+            const weekSummary = document.getElementById('sleep-weekly');
+            if (weekSummary) {
+                let weekCount = 0, weekTotal = 0;
+                for (let i = 6; i >= 0; i--) {
+                    const day = new Date(); day.setDate(day.getDate() - i);
+                    const ds2 = DB.formatDate(day);
+                    const rec2 = d.find(x => x.date === ds2);
+                    if (rec2 && rec2.bedTime) { weekTotal++; if (SleepApp.isOnTime(rec2.bedTime, t)) weekCount++; }
+                }
+                weekSummary.innerText = '本周: ' + weekCount + '/' + weekTotal + '天达标';
+            }
+
+            // ── 升级版柱状图：带星期标签 + 今日高亮 + 灰色占位 ──────
+            const chart = document.getElementById('sleep-chart');
+            if (chart) {
+                const weekDayShort = ['日','一','二','三','四','五','六'];
+                let maxDur = 480;
+                for (let ci = 6; ci >= 0; ci--) {
+                    const cDay = new Date(); cDay.setDate(cDay.getDate() - ci);
+                    const cRec = d.find(x => x.date === DB.formatDate(cDay));
+                    if (cRec && cRec.duration && cRec.duration > maxDur) maxDur = cRec.duration;
+                }
+                const todayStr = DB.formatDate(new Date());
+                let barsHtml = '';
+                for (let bi = 6; bi >= 0; bi--) {
+                    const bDay = new Date(); bDay.setDate(bDay.getDate() - bi);
+                    const bDs = DB.formatDate(bDay);
+                    const bRec = d.find(x => x.date === bDs);
+                    const isToday = (bDs === todayStr);
+                    const hasDur = bRec && bRec.duration;
+                    const pct = hasDur ? Math.max(8, Math.round((bRec.duration / maxDur) * 80)) : 8;
+                    const barBg = isToday
+                        ? 'linear-gradient(to top,#7c3aed,#c4b5fd)'
+                        : hasDur ? 'linear-gradient(to top,#8b5cf6,#c4b5fd)' : 'rgba(100,116,139,0.2)';
+                    const lblColor = isToday ? '#a78bfa' : 'var(--text-muted)';
+                    const lblWeight = isToday ? '700' : '400';
+                    const tipText = bDs + ': ' + (hasDur ? SleepApp.formatShort(bRec.duration) : '无记录');
+                    barsHtml += '<div style="flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end" title="' + tipText + '">' +
+                        '<div style="width:100%;background:' + barBg + ';border-radius:6px 6px 2px 2px;height:' + pct + '%;min-height:' + (hasDur ? '10px' : '4px') + ';flex-shrink:0;transition:height 0.35s ease;"></div>' +
+                        '<span style="font-size:9px;color:' + lblColor + ';font-weight:' + lblWeight + ';flex-shrink:0;line-height:1">' + weekDayShort[bDay.getDay()] + '</span>' +
+                        '</div>';
+                }
+                chart.innerHTML = barsHtml;
+            }
+
+            // 日历
+            UI.renderCal('sleep-cal', 'sleep-month', App.dates.sleep, (c, ds) => {
+                const r = d.find(x => x.date === ds);
+                if (r && r.bedTime) {
+                    c.classList.add(SleepApp.isOnTime(r.bedTime, t) ? 'mark-sleep-gold' : 'mark-sleep-silver');
+                    var label = r.bedTime;
+                    if (r.duration) label = r.bedTime + ' ' + SleepApp.formatShort(r.duration);
+                    c.innerHTML += '<div style="font-size:8px;transform:scale(0.8);margin-top:-2px">' + label + '</div>';
+                }
+                c.onclick = () => {
+                    const records = d.map((item, idx) => ({ ...item, originalIndex: idx })).filter(x => x.date === ds);
+                    UI.showManageModal(ds + ' 睡眠记录', records.map(r => {
+                        var lbl = '入睡: ' + (r.bedTime || '--');
+                        if (r.wakeTime) lbl += '  起床: ' + r.wakeTime;
+                        if (r.duration) lbl += '  (' + SleepApp.formatDuration(r.duration) + ')';
+                        return { label: lbl, originalIndex: r.originalIndex };
+                    }), (indexToDelete) => {
+                        const currData = DB.get('sleep_data', []);
+                        const target = records.find(r => r.originalIndex === indexToDelete);
+                        const newData = currData.filter((x, i) => i !== target.originalIndex);
+                        DB.set('sleep_data', newData);
+                        SleepApp.render();
+                        document.getElementById('data-manage-modal').classList.remove('visible');
+                        UI.toast('已删除');
+                    });
+                };
+            });
+        }
+    };
+
+    /* --- 便便模块 --- */
+    const PoopApp = { 
+        checkIn: (type)=>{
+            const d=DB.get('poop_data',[]);
+            // 支持自定义日期和时间（留空则用当前）
+            let dateStr = DB.today();
+            const dateEl = document.getElementById('poop-custom-date');
+            if (dateEl && dateEl.value) { dateStr = dateEl.value; dateEl.value = ''; }
+            let ts = Date.now();
+            const timeEl = document.getElementById('poop-custom-time');
+            if (timeEl && timeEl.value) {
+                const [h, m] = timeEl.value.split(':');
+                const d2 = new Date(dateStr + 'T' + timeEl.value);
+                ts = d2.getTime() + Math.floor(Math.random() * 1000);
+                timeEl.value = '';
+            }
+            // ts 是记录的唯一标识：若与已有记录相同（如同一毫秒连点），顺延 1ms，避免撤销/删除时一起删掉
+            while(d.some(x=>x.ts===ts)) ts+=1;
+            d.unshift({date:dateStr, type:type, ts: ts});
+            DB.set('poop_data',d);
+            PoopApp.render();
+
+            // 带有撤销功能的 Toast
+            UI.toast('记录成功，肠胃轻松 🧻', () => {
+                const nd = DB.get('poop_data',[]);
+                // 找到刚才那个ts的删除
+                const filtered = nd.filter(x => x.ts !== ts);
+                DB.set('poop_data', filtered);
+                PoopApp.render();
+                Dashboard.refresh();
+                UI.toast('已撤销');
+            });
+        }, 
+        render: ()=>{
+            const d=DB.get('poop_data',[]);
+            const todayCount=d.filter(x=>x.date===DB.today()).length;
+            document.getElementById('poop-count').innerText = todayCount;
+            // 30天类型分布图
+            const chart=document.getElementById('poop-chart');
+            if(chart){
+                const last30=d.filter(x=>{const dt=new Date(x.date); return (new Date()-dt)/(86400000)<=30;});
+                const t1=last30.filter(x=>x.type===1).length;
+                const t2=last30.filter(x=>x.type===2).length;
+                const t3=last30.filter(x=>x.type===3).length;
+                const total=t1+t2+t3||1;
+                chart.innerHTML='<div style="flex:'+t1+';background:#b8952e;min-width:4px" title="偏硬 '+t1+'次"></div><div style="flex:'+t2+';background:#52B788;min-width:4px" title="正常 '+t2+'次"></div><div style="flex:'+t3+';background:#e8a840;min-width:4px" title="偏稀 '+t3+'次"></div>';
+            }
+            const shapes = {1:'🪨 硬球', 2:'🍌 香蕉', 3:'🌊 稀便'};
+
+            UI.renderCal('poop-cal','poop-month',App.dates.poop,(c,ds)=>{
+                const dayRecords = d.filter(x=>x.date===ds);
+                if(dayRecords.length>0){
+                    const dots = Math.min(dayRecords.length,4);
+                    const typeClass = {1:'hard', 2:'normal', 3:'loose'};
+                    let html = '<div style="display:flex;gap:1px;margin-top:2px">';
+                    for(let i=0;i<dots;i++){
+                        const cls = typeClass[dayRecords[i].type] || 'normal';
+                        html+='<div class="poop-dot '+cls+'"></div>';
+                    }
+                    html+='</div>';
+                    c.innerHTML += html;
+                }
+                
+                // 点击日历管理数据
+                c.onclick = () => {
+                    // 按时间倒序显示
+                    const sortedRecords = dayRecords.sort((a,b) => b.ts - a.ts);
+                    
+                    UI.showManageModal(`${ds} 便便记录`, sortedRecords.map(r => {
+                        const time = new Date(r.ts).toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
+                        return {
+                            label: `${time} - ${shapes[r.type]||'未知'}`,
+                            originalIndex: r.ts // 这里用 timestamp 做唯一ID
+                        };
+                    }), (tsToDelete) => {
+                        const currData = DB.get('poop_data',[]);
+                        const newData = currData.filter(x => x.ts !== tsToDelete);
+                        DB.set('poop_data', newData);
+                        PoopApp.render();
+                        document.getElementById('data-manage-modal').classList.remove('visible');
+                        UI.toast('已删除');
+                    });
+                };
+            });
+        } 
+    };
+
+    /* --- 8分饱模块 --- */
+    const FullnessApp = {
+        _meal: 0, _level: 0, _lastTs: null,
+        mealLabels: {1:'🌅 早餐',2:'☀️ 午餐',3:'🌙 晚餐'},
+
+        // 4 个选项 → 对应原来的 1–10 分（旧数据照常兼容）
+        LEVELS: [['还饿',5],['刚好',8],['有点撑',9],['很撑',10]],
+        // 按时间猜餐次：10 点前=早餐，15 点前=午餐，其余=晚餐
+        guessMeal: (hour)=>{
+            if(hour===undefined||hour===null) hour=new Date().getHours();
+            if(hour<10) return 1;
+            if(hour<15) return 2;
+            return 3;
+        },
+        quickRecord: ()=>{
+            FullnessApp._level = 0; FullnessApp._lastTs = null;
+            const mealBtns=document.querySelectorAll('#fullness-meal-btns .btn');
+            mealBtns.forEach(b=>b.style.background='');
+            // 自动选好餐次，直接打分，省掉一步
+            const guess=FullnessApp.guessMeal();
+            FullnessApp._meal = guess;
+            if(mealBtns[guess-1]) mealBtns[guess-1].style.background='rgba(34,197,94,0.25)';
+            document.getElementById('fullness-meal-label').innerText='这是'+({1:'早餐',2:'午餐',3:'晚餐'}[guess]||'这一餐')+' · 不是的话点上面改';
+            document.getElementById('fullness-score-area').style.display='block';
+            const levelDiv=document.getElementById('fullness-levels');
+            levelDiv.innerHTML='';
+            FullnessApp.LEVELS.forEach(lv=>{
+                const btn=document.createElement('button');
+                btn.className='btn btn-secondary';
+                btn.style.cssText='width:auto;min-width:70px;padding:12px 12px;font-size:15px;font-weight:600;border-radius:14px';
+                if(lv[1]===8) btn.style.cssText+=';border:2px solid #22c55e;color:#22c55e';
+                btn.innerText=lv[0];
+                btn.onclick=(e)=>{ e.stopPropagation(); FullnessApp._level=lv[1]; FullnessApp.doRecord(); };
+                levelDiv.appendChild(btn);
+            });
+            FullnessApp.renderTodayList();
+            document.getElementById('fullness-modal').classList.add('visible');
+        },
+
+        setMeal: (meal, btnEl)=>{
+            FullnessApp._meal = meal;
+            document.getElementById('fullness-meal-label').innerText = '已选：'+FullnessApp.mealLabels[meal]+'  →  请打分';
+            document.getElementById('fullness-score-area').style.display = 'block';
+            // 高亮选中餐次
+            document.querySelectorAll('#fullness-meal-btns .btn').forEach(b=>b.style.background='');
+            if(btnEl) btnEl.style.background = 'rgba(34,197,94,0.25)';
+        },
+
+        doRecord: ()=>{
+            if(!FullnessApp._meal) return document.getElementById('fullness-score-area').style.display='none';
+            const ts = Date.now()+Math.floor(Math.random()*1000);
+            FullnessApp._lastTs = ts;
+            const d = DB.get('fullness_data',[]);
+            d.unshift({date:DB.today(), meal:FullnessApp._meal, level:FullnessApp._level, ts: ts});
+            DB.set('fullness_data',d);
+            FullnessApp.renderTodayList();
+            // 重置为可继续记录
+            const justRecorded = FullnessApp._level;
+            FullnessApp._level = 0;
+            document.getElementById('fullness-meal-label').innerText = '✅ 已记录 '+FullnessApp.mealLabels[FullnessApp._meal]+' '+justRecorded+'分，可继续选餐次';
+            Dashboard.refresh();
+            UI.toast('✅ '+FullnessApp.mealLabels[FullnessApp._meal]+' '+justRecorded+'分饱', ()=>{
+                FullnessApp.undoLast();
+            });
+            // 记完自动关闭，少点一次
+            setTimeout(()=>{ FullnessApp.closeModal(); Dashboard.refresh(); },700);
+        },
+
+        undoLast: ()=>{
+            const nd = DB.get('fullness_data',[]);
+            if(FullnessApp._lastTs){
+                DB.set('fullness_data', nd.filter(x=>x.ts!==FullnessApp._lastTs));
+            } else if(nd.length) {
+                DB.set('fullness_data', nd.slice(1));
+            }
+            Dashboard.refresh();
+            FullnessApp.renderTodayList();
+            UI.toast('已撤销');
+        },
+
+        deleteRecord: (ts)=>{
+            if(!confirm('确定删除这条记录？')) return;
+            const nd = DB.get('fullness_data',[]);
+            DB.set('fullness_data', nd.filter(x=>x.ts!==ts));
+            Dashboard.refresh();
+            FullnessApp.renderTodayList();
+            UI.toast('已删除');
+        },
+
+        renderTodayList: ()=>{
+            const d = DB.get('fullness_data',[]);
+            const today = DB.today();
+            const todayData = d.filter(x=>x.date===today);
+            const listDiv = document.getElementById('fullness-today-list');
+            const itemsDiv = document.getElementById('fullness-today-items');
+            if(!listDiv||!itemsDiv) return;
+            if(todayData.length===0){
+                listDiv.style.display = 'none';
+                return;
+            }
+            listDiv.style.display = 'block';
+            itemsDiv.innerHTML = todayData.map(r=>{
+                const m = FullnessApp.mealLabels[r.meal]||'餐';
+                const color = r.level<=8?'#22c55e':(r.level===9?'#f59e0b':'#ef4444');
+                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-light);font-size:13px">'
+                    +'<span style="color:var(--text-primary)">'+m+'</span>'
+                    +'<span style="font-weight:700;color:'+color+'">'+r.level+'分</span>'
+                    +'<button onclick="FullnessApp.deleteRecord('+r.ts+')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px;padding:2px 6px">🗑</button>'
+                    +'</div>';
+            }).join('');
+        },
+
+        closeModal: ()=>{
+            document.getElementById('fullness-modal').classList.remove('visible');
+        },
+
+        render: ()=>{
+            const d = DB.get('fullness_data',[]);
+            const today = DB.today();
+            const todayData = d.filter(x=>x.date===today);
+            return { all: d, today: todayData };
+        }
+    };
+
+    /* --- 体重模块（v26：界面单位改为「斤」；存储仍为 kg，1 kg = 2 斤，旧记录自动换算显示） --- */
+    const WeightApp = {
+        UNIT: '斤',
+        _lastTs: null,
+        // kg → 斤（保留 1 位小数）
+        toJin: (kg)=>Math.round(Number(kg)*20)/10,
+        // 斤 → kg（保留 2 位小数：0.1 斤 = 0.05 kg，换算不丢精度）
+        toKg: (jin)=>Math.round(Number(jin)*50)/100,
+        fmt: (kg)=>{ kg=Number(kg); return isNaN(kg)?'--':WeightApp.toJin(kg).toFixed(1); },
+        // 两条记录相差多少斤（保留 1 位小数）
+        diffJin: (a,b)=>WeightApp.toJin(Number(a)-Number(b)),
+        data: ()=>{
+            const d=DB.get('weight_data',[]);
+            return d.sort((a,b)=>b.date.localeCompare(a.date)||((b.ts||0)-(a.ts||0)));
+        },
+        latest: ()=>{ const d=WeightApp.data(); return d.length?d[0]:null; },
+        height: ()=>DB.get('weight_height',0),
+        // 没有输入时，− ＋ 按钮的起始值（斤）：有记录用上次体重，否则 120
+        _baseJin: ()=>{ const l=WeightApp.latest(); return l?WeightApp.toJin(l.kg):120; },
+
+        /* ── 首页快捷弹窗 ── */
+        quickRecord: ()=>{
+            const last=WeightApp.latest();
+            const input=document.getElementById('weight-modal-input');
+            if(input) input.value=last?WeightApp.fmt(last.kg):'';
+            document.getElementById('weight-modal').classList.add('visible');
+            setTimeout(()=>{ try{ input.focus(); input.select(); }catch(e){} },120);
+        },
+        closeModal: ()=>{ document.getElementById('weight-modal').classList.remove('visible'); },
+        nudge: (delta)=>{
+            const input=document.getElementById('weight-modal-input');
+            if(!input) return;
+            let v=parseFloat(input.value);
+            if(isNaN(v)) v=WeightApp._baseJin();
+            v=Math.round((v+delta)*10)/10;
+            input.value=v.toFixed(1);
+        },
+        modalSave: ()=>{
+            const input=document.getElementById('weight-modal-input');
+            const v=parseFloat(input&&input.value);
+            if(isNaN(v)){ UI.toast('⚠️ 请输入体重数字'); return; }
+            WeightApp.save(v, DB.today());
+            WeightApp.closeModal();
+        },
+
+        /* ── 体重页录入 ── */
+        // 每次打开体重页：把录入框刷新为最新体重，避免显示过期数字后误保存
+        open: ()=>{
+            const sInput=document.getElementById('weight-screen-input');
+            if(sInput){ const l=WeightApp.latest(); sInput.value=l?WeightApp.fmt(l.kg):''; }
+            WeightApp.render();
+        },
+        nudgeScreen: (delta)=>{
+            const input=document.getElementById('weight-screen-input');
+            if(!input) return;
+            let v=parseFloat(input.value);
+            if(isNaN(v)) v=WeightApp._baseJin();
+            v=Math.round((v+delta)*10)/10;
+            input.value=v.toFixed(1);
+        },
+        screenSave: ()=>{
+            const input=document.getElementById('weight-screen-input');
+            const v=parseFloat(input&&input.value);
+            if(isNaN(v)){ UI.toast('⚠️ 请先输入体重'); return; }
+            const dateInput=document.getElementById('weight-custom-date');
+            const date=(dateInput&&dateInput.value)?dateInput.value:DB.today();
+            WeightApp.save(v,date);
+            if(dateInput) dateInput.value='';
+        },
+
+        /* ── 保存：jin=斤，date=YYYY-MM-DD（可选，同一天多次记录取最新） ── */
+        save: (jin, date)=>{
+            jin=Math.round(Number(jin)*10)/10;
+            if(isNaN(jin)||jin<50||jin>500){ UI.toast('⚠️ 体重需在 50–500 斤之间'); return; }
+            if(!date) date=DB.today();
+            const kg=WeightApp.toKg(jin);
+            const d=WeightApp.data();
+            let ts=Date.now();
+            let maxTs=0;
+            d.forEach(x=>{ if((x.ts||0)>maxTs) maxTs=x.ts||0; });
+            if(ts<=maxTs) ts=maxTs+1;
+            const idx=d.findIndex(x=>x.date===date);
+            let undoFn;
+            if(idx>=0){
+                const old={date:d[idx].date,kg:d[idx].kg,ts:d[idx].ts};
+                d[idx]={date:date,kg:kg,ts:ts};
+                DB.set('weight_data',d);
+                undoFn=()=>{ const nd=WeightApp.data(); const i=nd.findIndex(x=>x.date===date); if(i>=0)nd[i]=old; DB.set('weight_data',nd); WeightApp.render(); Dashboard.refresh(); };
+                UI.toast('✅ '+date+' 已更新为 '+jin.toFixed(1)+' 斤', undoFn);
+            }else{
+                d.push({date:date,kg:kg,ts:ts});
+                DB.set('weight_data',d);
+                undoFn=()=>{ DB.set('weight_data',WeightApp.data().filter(x=>x.date!==date)); WeightApp.render(); Dashboard.refresh(); };
+                UI.toast('✅ 已记录 '+jin.toFixed(1)+' 斤', undoFn);
+            }
+            WeightApp._lastTs=ts;
+            WeightApp.render();
+            Dashboard.refresh();
+        },
+
+        deleteRecord: (ts)=>{
+            if(!confirm('确定删除这条体重记录？')) return;
+            DB.set('weight_data', WeightApp.data().filter(x=>x.ts!==ts));
+            WeightApp.render();
+            Dashboard.refresh();
+            UI.toast('已删除');
+        },
+
+        saveHeight: (v)=>{
+            const h=parseFloat(v);
+            if(isNaN(h)||h<100||h>230){ UI.toast('⚠️ 身高需在 100–230 cm 之间'); return; }
+            DB.set('weight_height',h);
+            WeightApp.render();
+            UI.toast('✅ 身高已保存：'+h+' cm');
+        },
+
+        bmiInfo: (kg)=>{
+            const h=WeightApp.height();
+            if(!h||!kg) return null;
+            const bmi=kg/Math.pow(h/100,2);
+            let tag,color;
+            if(bmi<18.5){tag='偏瘦';color='#f59e0b';}
+            else if(bmi<24){tag='正常';color='#22c55e';}
+            else if(bmi<28){tag='偏胖';color='#f59e0b';}
+            else{tag='肥胖';color='#ef4444';}
+            return {bmi:bmi,tag:tag,color:color};
+        },
+
+        render: ()=>{
+            const cur=document.getElementById('weight-current');
+            if(!cur) return;
+            const d=WeightApp.data();
+            if(!d.length){ cur.innerText='--'; }
+            else{ cur.innerText=WeightApp.fmt(d[0].kg)+' 斤'; }
+
+            const deltaEl=document.getElementById('weight-delta');
+            if(deltaEl){
+                if(!d.length){ deltaEl.innerText='在下方输入今天的体重吧'; deltaEl.className='w-flat'; }
+                else if(d.length===1){ deltaEl.innerText='首条记录 · '+d[0].date; deltaEl.className='w-flat'; }
+                else{
+                    const diff=WeightApp.diffJin(d[0].kg,d[1].kg);
+                    const days=Math.max(1,Math.round((new Date(d[0].date)-new Date(d[1].date))/86400000));
+                    if(diff===0){ deltaEl.innerText='与上次持平（'+days+'天前记录）'; deltaEl.className='w-flat'; }
+                    else if(diff<0){ deltaEl.innerText='比上次 ↓ '+Math.abs(diff).toFixed(1)+' 斤（'+days+'天前）'; deltaEl.className='w-down'; }
+                    else{ deltaEl.innerText='比上次 ↑ '+diff.toFixed(1)+' 斤（'+days+'天前）'; deltaEl.className='w-up'; }
+                }
+            }
+
+            const bmiEl=document.getElementById('weight-bmi');
+            const bmiTag=document.getElementById('weight-bmi-tag');
+            const hInput=document.getElementById('weight-height-input');
+            if(hInput && document.activeElement!==hInput) hInput.value=WeightApp.height()||'';
+            if(bmiEl){
+                const info=d.length?WeightApp.bmiInfo(d[0].kg):null;
+                if(info){
+                    bmiEl.innerText=info.bmi.toFixed(1); bmiEl.style.color=info.color;
+                    if(bmiTag){ bmiTag.innerText=info.tag; bmiTag.style.color=info.color; }
+                }else{
+                    bmiEl.innerText='--'; bmiEl.style.color='var(--text-primary)';
+                    if(bmiTag){ bmiTag.innerText='填身高后计算'; bmiTag.style.color='var(--text-muted)'; }
+                }
+            }
+
+            const sInput=document.getElementById('weight-screen-input');
+            if(sInput && !sInput.value){ const l=WeightApp.latest(); if(l) sInput.value=WeightApp.fmt(l.kg); }
+            WeightApp.renderChart();
+            WeightApp.renderHistory();
+        },
+
+        renderChart: ()=>{
+            const svg=document.getElementById('weight-trend-svg');
+            if(!svg) return;
+            const days=30;
+            const byDay={};
+            WeightApp.data().forEach(r=>{ if(!byDay[r.date]) byDay[r.date]=r; });
+            const pts=[];
+            for(let i=days-1;i>=0;i--){
+                const day=new Date(); day.setDate(day.getDate()-i);
+                const ds=DB.formatDate(day);
+                if(byDay[ds]) pts.push({idx:i, ds:ds, jin:WeightApp.toJin(byDay[ds].kg)});
+            }
+            const W=340,H=140,padL=36,padR=12,padT=14,padB=18;
+            const plotW=W-padL-padR, plotH=H-padT-padB;
+            if(pts.length<2){
+                svg.innerHTML='<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="11" fill="#9CA3AF">记录 2 次以上后显示趋势线</text>';
+                return;
+            }
+            let min=Infinity,max=-Infinity;
+            pts.forEach(p=>{ if(p.jin<min)min=p.jin; if(p.jin>max)max=p.jin; });
+            const span=Math.max(max-min,1);
+            min-=span*0.15; max+=span*0.15;
+            // x 轴：左边是最早（idx=29），右边是今天（idx=0），与下方日期标签方向一致
+            const X=(idx)=>padL+((days-1-idx)/(days-1))*plotW;
+            const Y=(jin)=>padT+plotH-((jin-min)/(max-min))*plotH;
+            let html='';
+            for(let g=1;g<=3;g++){
+                const gy=padT+(plotH*g/4);
+                html+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+plotW)+'" y2="'+gy.toFixed(1)+'" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>';
+            }
+            html+='<text x="'+(padL-4)+'" y="'+(padT+4)+'" text-anchor="end" font-size="7" fill="#9CA3AF">'+max.toFixed(1)+'</text>';
+            html+='<text x="'+(padL-4)+'" y="'+(padT+plotH/2+3).toFixed(1)+'" text-anchor="end" font-size="7" fill="#9CA3AF">'+((max+min)/2).toFixed(1)+'</text>';
+            html+='<text x="'+(padL-4)+'" y="'+(padT+plotH)+'" text-anchor="end" font-size="7" fill="#9CA3AF">'+min.toFixed(1)+'</text>';
+            [0,7,14,21,29].forEach(idx=>{
+                const day=new Date(); day.setDate(day.getDate()-(29-idx));
+                const x=padL+(idx/(days-1))*plotW;
+                html+='<line x1="'+x.toFixed(1)+'" y1="'+(padT+plotH)+'" x2="'+x.toFixed(1)+'" y2="'+(padT+plotH+3)+'" stroke="#D1D5DB" stroke-width="1"/>';
+                html+='<text x="'+x.toFixed(1)+'" y="'+(padT+plotH+11)+'" text-anchor="middle" font-size="7" fill="#9CA3AF">'+(day.getMonth()+1)+'/'+day.getDate()+'</text>';
+            });
+            let points='';
+            pts.forEach(p=>{ points+=(points?' ':'')+X(p.idx).toFixed(1)+','+Y(p.jin).toFixed(1); });
+            html+='<polyline points="'+points+'" fill="none" stroke="#2A87C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+            pts.forEach((p,i)=>{
+                const isLast=(i===pts.length-1);
+                html+='<circle cx="'+X(p.idx).toFixed(1)+'" cy="'+Y(p.jin).toFixed(1)+'" r="'+(isLast?3.5:2.2)+'" fill="'+(isLast?'#2A87C8':'rgba(42,135,200,0.55)')+'"/>';
+            });
+            const l=pts[pts.length-1];
+            html+='<text x="'+Math.min(X(l.idx),W-24).toFixed(1)+'" y="'+Math.max(Y(l.jin)-7,padT+7).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#2A87C8" font-weight="bold">'+l.jin.toFixed(1)+'</text>';
+            svg.innerHTML=html;
+        },
+
+        renderHistory: ()=>{
+            const list=document.getElementById('weight-history-list');
+            if(!list) return;
+            const d=WeightApp.data();
+            if(!d.length){
+                list.innerHTML='<div style="color:var(--text-muted);text-align:center;padding:12px;font-size:13px">暂无记录</div>';
+                return;
+            }
+            list.innerHTML=d.slice(0,50).map((r,i)=>{
+                let deltaHtml='';
+                if(i<d.length-1){
+                    const diff=WeightApp.diffJin(r.kg,d[i+1].kg);
+                    if(diff!==0){
+                        const c=diff<0?'#22c55e':'#ef4444';
+                        deltaHtml='<span style="font-size:11px;color:'+c+';font-weight:600;margin-left:6px">'+(diff<0?'↓':'↑')+Math.abs(diff).toFixed(1)+'</span>';
+                    }
+                }
+                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-light);font-size:13px">'
+                    +'<span style="color:var(--text-primary)">'+r.date+'</span>'
+                    +'<span><b style="color:var(--text-primary);font-size:15px">'+WeightApp.fmt(r.kg)+' 斤</b>'+deltaHtml+'</span>'
+                    +'<button onclick="WeightApp.deleteRecord('+(r.ts||0)+')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px;padding:2px 6px">🗑</button>'
+                    +'</div>';
+            }).join('');
+        }
+    };
+
+    /* --- 经期模块 (保持原有逻辑) --- */
+    /* --- 喝水打卡 --- */
+    const WaterApp = {
+        CUPS: 8,
+        render: () => {
+            const today = DB.today();
+            const data = DB.get('water_data', {});
+            const todayCount = data[today] || 0;
+            const cupsEl = document.getElementById('water-cups');
+            const countEl = document.getElementById('water-count-text');
+            const tipEl = document.getElementById('water-tip');
+            if (countEl) {
+                countEl.innerText = todayCount + ' / ' + WaterApp.CUPS + ' 杯';
+                countEl.style.color = todayCount >= WaterApp.CUPS ? '#22c55e' : 'var(--text-muted)';
+            }
+            if (tipEl) {
+                if (todayCount >= WaterApp.CUPS) tipEl.innerText = '🎉 今日目标达成！保持水分充足';
+                else if (todayCount >= WaterApp.CUPS * 0.75) tipEl.innerText = '💪 快达标了，再来 ' + (WaterApp.CUPS - todayCount) + ' 杯！';
+                else if (todayCount > 0) tipEl.innerText = '💧 已喝 ' + todayCount + ' 杯，还差 ' + (WaterApp.CUPS - todayCount) + ' 杯';
+                else tipEl.innerText = '点击杯子记录饮水（每杯约 200ml）';
+            }
+            if (cupsEl) {
+                let html = '';
+                for (let i = 0; i < WaterApp.CUPS; i++) {
+                    const filled = i < todayCount;
+                    const isLastFilled = i === todayCount - 1;
+                    const isNextEmpty = i === todayCount;
+                    const isInteractive = isLastFilled || isNextEmpty;
+                    html += '<div onclick="WaterApp.toggle(' + i + ')" style="' +
+                        'width:32px;height:38px;border-radius:8px 8px 12px 12px;' +
+                        'border:2px solid ' + (filled ? '#3b82f6' : (isNextEmpty ? '#60a5fa' : '#374151')) + ';' +
+                        'background:' + (filled ? 'linear-gradient(to top,#1d4ed8,#60a5fa)' : 'transparent') + ';' +
+                        'cursor:' + (isInteractive ? 'pointer' : 'default') + ';' +
+                        'transition:all 0.18s;opacity:' + (isInteractive ? '1' : '0.45') + ';' +
+                        'display:flex;align-items:center;justify-content:center;font-size:15px;" ' +
+                        'title="' + (isLastFilled ? '点击撤销一杯' : isNextEmpty ? '点击记录一杯' : '') + '">' +
+                        (filled ? '💧' : '') +
+                        '</div>';
+                }
+                cupsEl.innerHTML = html;
+            }
+        },
+        toggle: (index) => {
+            const today = DB.today();
+            const data = DB.get('water_data', {});
+            const current = data[today] || 0;
+            if (index === current - 1) {
+                data[today] = current - 1;
+            } else if (index === current) {
+                data[today] = current + 1;
+            } else {
+                return;
+            }
+            if (data[today] <= 0) delete data[today];
+            if (data[today] >= WaterApp.CUPS) data[today] = WaterApp.CUPS;
+            DB.set('water_data', data);
+            WaterApp.render();
+            const newCount = data[today] || 0;
+            if (newCount === WaterApp.CUPS) UI.toast('🎉 今日饮水目标达成！');
+            else if (index === current) UI.toast('记录第 ' + newCount + ' 杯水 💧');
+        },
+    };
+
+    const PeriodApp = { 
+        saveSettings: ()=>{
+            const s={cycle:parseInt(document.getElementById('cycle-len').value), duration:parseInt(document.getElementById('period-len').value)};
+            DB.set('period_settings',s);
+            document.getElementById('period-settings-modal').classList.remove('visible');
+            PeriodApp.render();
+        }, 
+        toggleToday: ()=>{
+            let d=DB.get('period_dates',[]); // 存储所有标记为经期的日期字符串数组
+            const t=DB.today();
+            if(d.includes(t)) d = d.filter(x=>x!==t);
+            else d.push(t);
+            d.sort(); // 确保日期排序
+            DB.set('period_dates',d);
+            PeriodApp.render();
+        },
+        getPeriodDayCount: (dates, todayStr) => {
+            if(!dates.includes(todayStr)) return 0;
+            let count = 1;
+            let checkDate = new Date(todayStr);
+            while(true) {
+                checkDate.setDate(checkDate.getDate() - 1);
+                const ds = DB.formatDate(checkDate);
+                if(dates.includes(ds)) count++; else break;
+            }
+            return count;
+        },
+        render: ()=>{
+            const d=DB.get('period_dates',[]).sort();
+            const settings=DB.get('period_settings',{cycle:28,duration:5});
+            document.getElementById('cycle-len').value = settings.cycle;
+            document.getElementById('period-len').value = settings.duration;
+
+            let lastStart = null;
+            if(d.length > 0) {
+                let currentBlockStart = d[d.length-1];
+                for(let i=d.length-1; i>0; i--) {
+                    const curr = new Date(d[i]);
+                    const prev = new Date(d[i-1]);
+                    const diff = (curr - prev) / (1000 * 60 * 60 * 24);
+                    if(diff > 10) break;
+                    currentBlockStart = d[i-1];
+                }
+                lastStart = currentBlockStart;
+            }
+
+            let nextStart = null, ovulation = null, predictDays = [];
+            if(lastStart) {
+                const startObj = new Date(lastStart);
+                const nextObj = new Date(startObj);
+                nextObj.setDate(startObj.getDate() + settings.cycle);
+                nextStart = nextObj;
+                const ovObj = new Date(nextObj);
+                ovObj.setDate(ovObj.getDate() - 14);
+                ovulation = DB.formatDate(ovObj);
+                for(let i=0; i<settings.duration; i++){
+                    const p = new Date(nextObj);
+                    p.setDate(p.getDate() + i);
+                    predictDays.push(DB.formatDate(p));
+                }
+            }
+
+            const isPeriodToday = d.includes(DB.today());
+            const btn = document.getElementById('period-btn');
+            const ringMain = document.getElementById('period-days-text');
+            const ringSub = document.getElementById('period-status-text');
+            const ringTop = document.getElementById('ring-top-label');
+            const ring = document.getElementById('period-ring');
+
+            if(isPeriodToday) {
+                const dayCount = PeriodApp.getPeriodDayCount(d, DB.today());
+                ringMain.innerText = `第 ${dayCount} 天`;
+                ringMain.style.color = '';
+                ringSub.innerText = "多喝热水 保持温暖";
+                ringTop.innerText = "经期中";
+                ring.className = "cycle-ring active";
+                btn.innerText = "今日经期结束 (点击取消)";
+                btn.style.background = "#333";
+                btn.style.color = "#fff";
+            } else {
+                ring.className = "cycle-ring";
+                btn.innerText = "🩸 大姨妈来了";
+                btn.style.background = "var(--accent-period)";
+                btn.style.color = "";
+                if(nextStart) {
+                    const todayObj = new Date();
+                    const diff = Math.ceil((nextStart - todayObj) / (1000 * 60 * 60 * 24));
+                    if(diff > 0) {
+                        ringMain.innerText = diff;
+                        ringMain.style.color = '';
+                        ringSub.innerText = "天后大姨妈";
+                        const [oy, om, od] = ovulation.split('-').map(Number);
+                        const ovDate = new Date(oy, om - 1, od);
+                        const ovDiff = Math.abs((todayObj - ovDate) / (1000 * 60 * 60 * 24));
+                        if(ovDiff <= 4) {
+                             ringTop.innerText = "排卵期";
+                             ringSub.innerText = "受孕概率高";
+                        } else {
+                            ringTop.innerText = diff > 14 ? "卵泡期 (精力好)" : "黄体期 (情绪波动)";
+                        }
+                    } else {
+                        ringMain.innerText = Math.abs(diff);
+                        ringSub.innerText = "天 经期推迟";
+                        ringTop.innerText = "注意观察";
+                        ringMain.style.color = "#fb7185";
+                    }
+                } else {
+                    ringMain.innerText = "--";
+                    ringSub.innerText = "等待更多数据";
+                }
+            }
+
+            // ── 经期结束总结 ──
+            const summaryCard=document.getElementById('period-summary-card');
+            if(summaryCard){
+                const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+                const ys=DB.formatDate(yesterday);
+                if(d.includes(ys)&&!isPeriodToday){
+                    // 经期昨天刚结束，显示总结
+                    let blockStart=d[d.length-1];
+                    for(let i=d.length-1;i>0;i--){
+                        const c2=new Date(d[i]),p2=new Date(d[i-1]);
+                        if((c2-p2)/86400000>10)break;
+                        blockStart=d[i-1];
+                    }
+                    const [sy,sm,sd]=blockStart.split('-').map(Number);
+                    const startDate=new Date(sy,sm-1,sd);
+                    const [ey,em,ed]=ys.split('-').map(Number);
+                    const endDate=new Date(ey,em-1,ed);
+                    const durationDays=Math.round((endDate-startDate)/86400000)+1;
+                    document.getElementById('period-summary-days').innerText=durationDays+' 天';
+                    document.getElementById('period-summary-start').innerText=(sm)+'/'+sd;
+                    summaryCard.style.display='block';
+                }else{
+                    summaryCard.style.display='none';
+                }
+            }
+
+            // ── 历次经期列表 ──
+            const histCard=document.getElementById('period-history-card');
+            const histList=document.getElementById('period-history-list');
+            const histCount=document.getElementById('period-history-count');
+            if(histCard&&histList&&d.length>0){
+                const blocks=[];
+                let bStart=d[0];
+                for(let i=1;i<d.length;i++){
+                    const curr=new Date(d[i]),prev=new Date(d[i-1]);
+                    if((curr-prev)/86400000>10){blocks.push({start:bStart,end:d[i-1]});bStart=d[i];}
+                }
+                blocks.push({start:bStart,end:d[d.length-1]});
+                if(blocks.length>0){
+                    histCard.style.display='block';
+                    if(histCount)histCount.innerText='共 '+blocks.length+' 次';
+                    const rev=[...blocks].reverse();
+                    histList.innerHTML=rev.map((block,idx)=>{
+                        const [sy,sm,sd]=block.start.split('-').map(Number);
+                        const [ey,em,ed]=block.end.split('-').map(Number);
+                        const sD=new Date(sy,sm-1,sd),eD=new Date(ey,em-1,ed);
+                        const dDays=Math.round((eD-sD)/86400000)+1;
+                        const isLatest=(idx===0);
+                        let cycleStr='';
+                        const oi=blocks.length-1-idx;
+                        if(oi>0){
+                            const pb=blocks[oi-1];
+                            const [py,pm,pd]=pb.start.split('-').map(Number);
+                            const pD=new Date(py,pm-1,pd);
+                            cycleStr='周期 '+Math.round((sD-pD)/86400000)+' 天';
+                        }
+                        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:'+(isLatest?'rgba(232,93,132,0.08)':'var(--bg-card-glass2)')+';border-radius:12px;border:1px solid '+(isLatest?'rgba(232,93,132,0.2)':'var(--border-card)')+'">'
+                            +'<div><div style="font-size:13px;font-weight:600;color:var(--text-primary)">'+sm+'/'+sd+' <span style="color:var(--text-muted);font-weight:400">→</span> '+em+'/'+ed+(isLatest?' <span style="font-size:10px;color:#e85d84">最近</span>':'')+'</div>'
+                            +(cycleStr?'<div style="font-size:11px;color:var(--text-muted);margin-top:2px">'+cycleStr+'</div>':'')
+                            +'</div><div style="font-size:20px;font-weight:700;color:'+(isLatest?'#e85d84':'var(--text-muted)')+'">'+dDays+'<span style="font-size:11px;font-weight:400"> 天</span></div></div>';
+                    }).join('');
+                }else{histCard.style.display='none';}
+            }else if(histCard){histCard.style.display='none';}
+
+            const allSymptoms = DB.get('period_symptoms', {});
+            UI.renderCal('period-cal','period-month',App.dates.period,(c,ds)=>{
+                const isPeriodDay = d.includes(ds);
+                const hasSymptom = allSymptoms[ds] && allSymptoms[ds].length > 0;
+                if (isPeriodDay) {
+                    c.classList.add('mark-period');
+                    c.onclick = () => PeriodApp.openSymptom(ds);
+                    if (hasSymptom) {
+                        const dot = document.createElement('div');
+                        dot.style.cssText =
+                            'position:absolute;bottom:2px;right:2px;'
+                            + 'width:5px;height:5px;border-radius:50%;'
+                            + 'background:#fff;opacity:0.9;';
+                        c.appendChild(dot);
+                    }
+                } else {
+                    c.onclick = () => {
+                        let nd = DB.get('period_dates', []);
+                        if (nd.includes(ds)) nd = nd.filter(x => x !== ds);
+                        else nd.push(ds);
+                        nd.sort();
+                        DB.set('period_dates', nd);
+                        PeriodApp.render();
+                    };
+                    if (predictDays.includes(ds)) c.classList.add('mark-predict');
+                    else if (ds === ovulation) c.classList.add('mark-ovulation');
+                }
+            });
+        },
+        SYMPTOMS: [
+            { key: 'cramp', label: '🤕 腹痛', color: '#ef4444' },
+            { key: 'backache', label: '🦴 腰酸', color: '#f97316' },
+            { key: 'headache', label: '😣 头痛', color: '#8b5cf6' },
+            { key: 'fatigue', label: '😩 疲劳', color: '#6b7280' },
+            { key: 'mood', label: '😤 情绪', color: '#ec4899' },
+            { key: 'bloating', label: '🫄 腹胀', color: '#14b8a6' },
+        ],
+        openSymptom: (ds) => {
+            const modal = document.getElementById('symptom-modal');
+            const dateLabel = document.getElementById('symptom-date-label');
+            const btnsEl = document.getElementById('symptom-btns');
+            if (!modal || !btnsEl) return;
+            if (dateLabel) dateLabel.innerText = ds;
+            const renderBtns = () => {
+                const cur = DB.get('period_symptoms', {})[ds] || [];
+                btnsEl.innerHTML = '';
+                PeriodApp.SYMPTOMS.forEach(s => {
+                    const btn = document.createElement('button');
+                    const active = cur.includes(s.key);
+                    btn.style.cssText =
+                        'padding:10px 14px;border-radius:20px;border:2px solid ' + s.color + ';'
+                        + 'background:' + (active ? s.color : 'transparent') + ';'
+                        + 'color:' + (active ? '#fff' : s.color) + ';'
+                        + 'font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s';
+                    btn.innerText = s.label;
+                    btn.onclick = () => {
+                        const nd = DB.get('period_symptoms', {});
+                        const arr = nd[ds] || [];
+                        if (arr.includes(s.key)) nd[ds] = arr.filter(x => x !== s.key);
+                        else { nd[ds] = [...arr, s.key]; }
+                        if (nd[ds] && nd[ds].length === 0) delete nd[ds];
+                        DB.set('period_symptoms', nd);
+                        renderBtns();
+                    };
+                    btnsEl.appendChild(btn);
+                });
+            };
+            renderBtns();
+            modal.classList.add('visible');
+        },
+        closeSymptom: () => {
+            const modal = document.getElementById('symptom-modal');
+            if (modal) modal.classList.remove('visible');
+            PeriodApp.render();
+        }, 
+    };
+
+    /* --- 设置逻辑 --- */
+    
+/* ========== 统计模块 ========== */
+/* ========== 健康报告模块 ========== */
+    const ReportApp = {
+        range: 7,
+        setRange: (n) => {
+            ReportApp.range = n;
+            [['report-range-7',7],['report-range-30',30],['report-range-0',0]].forEach(function(p){
+                var id=p[0], val=p[1];
+                var el = document.getElementById(id);
+                if (!el) return;
+                if (val === n) { el.style.background='#9a8cf5'; el.style.color='#fff'; el.style.borderColor='#9a8cf5'; }
+                else { el.style.background='transparent'; el.style.color='var(--text-secondary)'; el.style.borderColor='var(--border-light)'; }
+            });
+            ReportApp.render();
+        },
+        render: () => {
+            const body = document.getElementById('report-body');
+            if (!body) return;
+            const days = ReportApp.range;
+            const now = new Date();
+            let startDate = null;
+            if (days > 0) {
+                startDate = new Date(now); startDate.setDate(startDate.getDate() - days + 1); startDate.setHours(0,0,0,0);
+            }
+            const inRange = (dstr) => {
+                if (!days) return true;
+                const d = new Date(dstr);
+                return d >= startDate;
+            };
+
+            const sleepTarget = DB.get('sleep_target','23:00');
+            const sleep = DB.get('sleep_data',[]).map(SleepApp.normalizeRecord).filter(r=>inRange(r.date) && r.duration);
+            const sDurations = sleep.map(r=>r.duration);
+            const avgSleep = sDurations.length ? Math.round(sDurations.reduce((a,b)=>a+b,0)/sDurations.length) : null;
+            const sleepOnTime = sleep.filter(r=>SleepApp.isOnTime(r.bedTime,sleepTarget)).length;
+
+            const fullness = DB.get('fullness_data',[]).filter(x=>inRange(x.date));
+            const fDays = new Set(fullness.map(x=>x.date));
+            const fOkDays = [...fDays].filter(dd=>fullness.filter(x=>x.date===dd).every(x=>x.level<=8)).length;
+            const fOver = fullness.filter(x=>x.level>8).length;
+
+            const poop = DB.get('poop_data',[]).filter(x=>inRange(x.date));
+            const poopNormal = poop.filter(x=>x.type===2).length;
+
+            const water = DB.get('water_data',{});
+            const wDays = Object.entries(water).filter(e=>inRange(e[0]) && e[1]>0);
+            const wCups = wDays.map(e=>e[1]);
+            const avgWater = wCups.length ? (wCups.reduce((a,b)=>a+b,0)/wCups.length).toFixed(1) : null;
+            const wOkDays = wCups.filter(v=>v>=6).length;
+
+            const allSleep = DB.get('sleep_data',[]).map(SleepApp.normalizeRecord);
+            const ss = new Set(allSleep.map(x=>x.date));
+            let streak=0, cd=new Date();
+            if(!ss.has(DB.formatDate(cd))) cd.setDate(cd.getDate()-1);
+            while(ss.has(DB.formatDate(cd))){streak++;cd.setDate(cd.getDate()-1);}
+            // 本月记录天数镜子
+            const ym = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+            const sleepDays = (DB.get('sleep_data',[]).map(SleepApp.normalizeRecord).filter(r=>r.date.startsWith(ym)).map(r=>r.date));
+            const sleepDaySet = new Set(sleepDays);
+            const poopDays = new Set((DB.get('poop_data',[]).filter(x=>x.date.startsWith(ym))).map(x=>x.date));
+            const fullnessDays = new Set((DB.get('fullness_data',[]).filter(x=>x.date.startsWith(ym))).map(x=>x.date));
+            const waterDays = new Set(Object.entries(DB.get('water_data',{})).filter(e=>e[0].startsWith(ym)&&e[1]>0).map(e=>e[0]));
+
+            const tips = [];
+            if (sleep.length && avgSleep!==null && avgSleep<420) tips.push('😴 近期平均睡眠偏少，建议保证 7 小时以上');
+            if (sleep.length && sleepOnTime/sleep.length<0.5) tips.push('🌙 早睡达标率偏低，可尝试逐步提前入睡时间');
+            if (wDays.length && avgWater!==null && Number(avgWater)<6) tips.push('💧 饮水记录偏少，建议每天 6 杯以上');
+            if (fullness.length && fOver>0) tips.push('🍽️ 有 '+fOver+' 餐超过八分饱，可留意食量');
+            if (!sleep.length && !poop.length && !fullness.length && !wDays.length) tips.push('🌱 该周期暂无记录数据，开始记录后即可生成报告');
+            if (!tips.length) tips.push('🌱 近期状态良好，继续保持当前节奏');
+
+            body.innerHTML =
+                '<div class="card" style="margin-bottom:12px">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">😴 睡眠</div>'+
+                    '<div style="display:flex;justify-content:space-between;font-size:13px">'+
+                        '<div>平均时长<br><b style="font-size:18px;color:var(--text-primary)">'+(avgSleep!==null?SleepApp.formatShort(avgSleep):'--')+'</b></div>'+
+                        '<div>在目标内<br><b style="font-size:18px;color:var(--text-primary)">'+(sleep.length?sleepOnTime+'/'+sleep.length:'--')+'</b></div>'+
+                    '</div>'+
+                '</div>'+
+                '<div class="card" style="margin-bottom:12px">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">🍽️ 饮食八分饱</div>'+
+                    '<div style="display:flex;justify-content:space-between;font-size:13px">'+
+                        '<div>克制天数<br><b style="font-size:18px;color:var(--text-primary)">'+(fDays.size?fOkDays+'/'+fDays.size:'--')+'</b></div>'+
+                        '<div>超标餐次<br><b style="font-size:18px;color:'+(fOver>0?'#ef4444':'var(--text-primary)')+'">'+fOver+'</b></div>'+
+                    '</div>'+
+                '</div>'+
+                '<div class="card" style="margin-bottom:12px">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">🚽 肠胃</div>'+
+                    '<div style="display:flex;justify-content:space-between;font-size:13px">'+
+                        '<div>记录次数<br><b style="font-size:18px;color:var(--text-primary)">'+poop.length+'</b></div>'+
+                        '<div>正常比例<br><b style="font-size:18px;color:var(--text-primary)">'+(poop.length?Math.round(poopNormal/poop.length*100)+'%':'--')+'</b></div>'+
+                    '</div>'+
+                '</div>'+
+                '<div class="card" style="margin-bottom:12px">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">💧 饮水</div>'+
+                    '<div style="display:flex;justify-content:space-between;font-size:13px">'+
+                        '<div>日均杯数<br><b style="font-size:18px;color:var(--text-primary)">'+(avgWater!==null?avgWater:'--')+'</b></div>'+
+                        '<div>达标天数<br><b style="font-size:18px;color:var(--text-primary)">'+(wDays.length?wOkDays+'/'+wDays.length:'--')+'</b></div>'+
+                    '</div>'+
+                '</div>'+
+                '<div class="card" style="margin-bottom:12px">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">🔥 坚持</div>'+
+                    '<div style="font-size:13px">当前连续记录<br><b style="font-size:24px;color:#f59e0b">'+streak+' 天</b></div>'+
+                '</div>'+
+                '<div class="card" style="margin-bottom:12px">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">🪞 本月记录天数</div>'+
+                    '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--text-secondary)">'+
+                        '<div>😴 '+sleepDaySet.size+'</div>'+
+                        '<div>💧 '+waterDays.size+'</div>'+
+                        '<div>🚽 '+poopDays.size+'</div>'+
+                        '<div>🍽️ '+fullnessDays.size+'</div>'+
+                    '</div>'+
+                '</div>'+
+                '<div class="card">'+
+                    '<div style="font-weight:700;color:var(--text-primary);margin-bottom:10px">📌 健康建议</div>'+
+                    '<div style="font-size:13px;color:var(--text-secondary);line-height:1.8">'+tips.map(function(t){return '<div>'+t+'</div>';}).join('')+'</div>'+
+                '</div>';
+        }
+    };
+
+const StatsApp = {
+    render: ()=>{
+        try { StatsApp.streakStats(); } catch(e) { console.error('streakStats', e); }
+        try { StatsApp.sleepTrend(); } catch(e) { console.error('sleepTrend', e); }
+        try { StatsApp.sleepBedTime(); } catch(e) { console.error('sleepBedTime', e); }
+        try { StatsApp.poopStats(); } catch(e) { console.error('poopStats', e); }
+        try { StatsApp.periodStats(); } catch(e) { console.error('periodStats', e); }
+    },
+    sleepTrend: ()=>{
+        const rawData = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+        const svg = document.getElementById('sleep-trend-svg');
+        const last30 = [];
+        for (let i = 29; i >= 0; i--) {
+            const day = new Date(); day.setDate(day.getDate() - i);
+            const ds = DB.formatDate(day);
+            const rec = rawData.find(r => r.date === ds);
+            last30.push({ date: ds, duration: rec && rec.duration ? rec.duration : null, label: (day.getMonth()+1)+'/'+day.getDate() });
+        }
+        const valid = last30.filter(d => d.duration !== null);
+        const durations = valid.map(d => d.duration);
+        const avg = valid.length ? Math.round(durations.reduce((a,b)=>a+b,0) / valid.length) : 0;
+        const max = valid.length ? Math.max(...durations) : 0;
+
+        document.getElementById('stat-avg-sleep').innerText = valid.length ? SleepApp.formatShort(avg) : '--';
+        document.getElementById('stat-max-sleep').innerText = valid.length ? SleepApp.formatShort(max) : '--';
+        const target = DB.get('sleep_target', '23:00');
+        const onTime = rawData.filter(r => r.bedTime && SleepApp.isOnTime(r.bedTime, target)).length;
+        const totalRecs = rawData.filter(r => r.bedTime).length;
+        document.getElementById('stat-rate-sleep').innerText = totalRecs ? Math.round(onTime/totalRecs*100)+'%' : '--';
+
+        if (!svg) return;
+        const W = 340, H = 120, padL = 30, padR = 10, padT = 10, padB = 25;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const yMax = Math.max(600, max + 60);
+        let points = '';
+        let bars = '';
+        last30.forEach((d, i) => {
+            const x = padL + (i / Math.max(29, 1)) * plotW;
+            if (d.duration !== null) {
+                const y = padT + plotH - (d.duration / yMax) * plotH;
+                points += (points ? ' ' : '') + x.toFixed(1) + ',' + y.toFixed(1);
+                bars += '<rect x="'+(x-1.5).toFixed(1)+'" y="'+y.toFixed(1)+'" width="3" height="'+(padT+plotH-y).toFixed(1)+'" rx="1" fill="#8b5cf6" opacity="0.25"/>';
+            }
+        });
+        let html2 = '';
+        // Grid lines
+        for (let h = 0; h <= 10; h++) { const y = padT + (h/10)*plotH; const val = Math.round(yMax - (h/10)*yMax); html2 += '<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(padL+plotW)+'" y2="'+y.toFixed(1)+'" stroke="#E5E7EB" stroke-width="0.5"/><text x="'+(padL-3)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="8" fill="#9CA3AF">'+val+'m</text>'; }
+        // Avg line
+        if (avg > 0) { const ay = padT + plotH - (avg/yMax)*plotH; html2 += '<line x1="'+padL+'" y1="'+ay.toFixed(1)+'" x2="'+(padL+plotW)+'" y2="'+ay.toFixed(1)+'" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3"/><text x="'+(padL+plotW-2)+'" y="'+(ay-2).toFixed(1)+'" text-anchor="end" font-size="8" fill="#f59e0b">均'+SleepApp.formatShort(avg)+'</text>'; }
+        // Polyline
+        if (points) html2 += '<polyline points="'+points+'" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+        // X 轴日期标签：每 5 天一个锚点
+let xAxisHtml = '';
+for (let xi = 0; xi < 30; xi += 5) {
+    const xDay = new Date();
+    xDay.setDate(xDay.getDate() - (29 - xi));
+    const xLabel = (xDay.getMonth() + 1) + '/' + xDay.getDate();
+    const xPos = padL + (xi / 29) * plotW;
+    xAxisHtml +=
+        '<line x1="' + xPos.toFixed(1) + '" y1="' + (padT + plotH) + '"'
+        + ' x2="' + xPos.toFixed(1) + '" y2="' + (padT + plotH + 3) + '"'
+        + ' stroke="#D1D5DB" stroke-width="1"/>'
+        + '<text x="' + xPos.toFixed(1) + '" y="' + (padT + plotH + 11) + '"'
+        + ' text-anchor="middle" font-size="7" fill="#9CA3AF">' + xLabel + '</text>';
+}
+const xLast = padL + plotW;
+const todayLabel = (new Date().getMonth() + 1) + '/' + new Date().getDate();
+xAxisHtml +=
+    '<line x1="' + xLast.toFixed(1) + '" y1="' + (padT + plotH) + '"'
+    + ' x2="' + xLast.toFixed(1) + '" y2="' + (padT + plotH + 3) + '"'
+    + ' stroke="#a78bfa" stroke-width="1"/>'
+    + '<text x="' + xLast.toFixed(1) + '" y="' + (padT + plotH + 11) + '"'
+    + ' text-anchor="middle" font-size="7" fill="#a78bfa">' + todayLabel + '</text>';
+
+svg.innerHTML = html2 + bars + xAxisHtml;
+    },
+    sleepBedTime: () => {
+        const svg = document.getElementById("sleep-bedtime-svg");
+        if (!svg) return;
+        const rawData = DB.get("sleep_data", []).map(SleepApp.normalizeRecord);
+        const target = DB.get("sleep_target", "23:00");
+        const bedToMin = (bt) => {
+            if (!bt) return null;
+            const parts = bt.split(":");
+            const h = parseInt(parts[0]);
+            const m = parseInt(parts[1]);
+            let min = h * 60 + m;
+            if (min < 12 * 60) min += 24 * 60;
+            return min - 22 * 60;
+        };
+        const targetMin = bedToMin(target);
+        const days = 14;
+        const data = [];
+        for (let i = days - 1; i >= 0; i--) {
+            const day = new Date();
+            day.setDate(day.getDate() - i);
+            const ds = DB.formatDate(day);
+            const rec = rawData.find(r => r.date === ds);
+            data.push({
+                date: ds,
+                bedMin: rec && rec.bedTime ? bedToMin(rec.bedTime) : null,
+                onTime: rec && rec.bedTime ? SleepApp.isOnTime(rec.bedTime, target) : null
+            });
+        }
+        const W = 340, H = 80, padL = 34, padR = 8, padT = 8, padB = 12;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const yRange = 240;
+        let html = "";
+        if (targetMin !== null && targetMin >= 0 && targetMin <= yRange) {
+            const ty = padT + (targetMin / yRange) * plotH;
+            html += '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + ty.toFixed(1) + '" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3"/>';
+        }
+        let points = "";
+        data.forEach((d, i) => {
+            if (d.bedMin !== null) {
+                const x = padL + (i / Math.max(days - 1, 1)) * plotW;
+                const y = padT + (d.bedMin / yRange) * plotH;
+                points += (points ? " " : "") + x.toFixed(1) + "," + y.toFixed(1);
+            }
+        });
+        if (points) html += '<polyline points="' + points + '" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        data.forEach((d, i) => {
+            if (d.bedMin !== null) {
+                const x = padL + (i / Math.max(days - 1, 1)) * plotW;
+                const y = padT + (d.bedMin / yRange) * plotH;
+                const color = d.onTime ? "#22c55e" : "#ef4444";
+                html += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.5" fill="' + color + '"/>';
+            }
+        });
+        html += '<text x="' + (padL - 4) + '" y="' + (padT + 7) + '" text-anchor="end" font-size="7" fill="#9CA3AF">22:00</text>';
+        const midY = padT + (120 / yRange) * plotH;
+        html += '<text x="' + (padL - 4) + '" y="' + (midY + 3).toFixed(1) + '" text-anchor="end" font-size="7" fill="#9CA3AF">00:00</text>';
+        const botY = padT + plotH;
+        html += '<text x="' + (padL - 4) + '" y="' + botY.toFixed(1) + '" text-anchor="end" font-size="7" fill="#9CA3AF">02:00</text>';
+        svg.innerHTML = html;
+    },
+    poopStats: ()=>{
+        const d = DB.get('poop_data', []);
+        const last30 = d.filter(x => { const dt = new Date(x.date); return (new Date() - dt) / 86400000 <= 30; });
+        const t1 = last30.filter(x => x.type === 1).length;
+        const t2 = last30.filter(x => x.type === 2).length;
+        const t3 = last30.filter(x => x.type === 3).length;
+        const total = t1 + t2 + t3 || 1;
+        document.getElementById('stat-hard').innerText = t1;
+        document.getElementById('stat-normal').innerText = t2;
+        document.getElementById('stat-loose').innerText = t3;
+        const days = new Set(last30.map(x => x.date)).size;
+        document.getElementById('stat-poop-days').innerText = days;
+        const avgEl = document.getElementById('stat-poop-daily-avg');
+        if(avgEl){ if(days>0){ avgEl.innerText = ((t1+t2+t3)/days).toFixed(1); avgEl.style.color=( (t1+t2+t3)/days>3||(t1+t2+t3)/days<0.5 )?'#f59e0b':'var(--text-primary)'; } else { avgEl.innerText='--'; avgEl.style.color='var(--text-primary)'; } }
+        const chart = document.getElementById('stats-poop-chart');
+        if (chart) chart.innerHTML = '<div style="flex:'+t1+';background:#b8952e;min-width:4px;border-radius:4px 0 0 4px"></div><div style="flex:'+t2+';background:#52B788;min-width:4px"></div><div style="flex:'+t3+';background:#e8a840;min-width:4px;border-radius:0 4px 4px 0"></div>';
+    },
+    periodStats: ()=>{
+        const dates = (DB.get('period_dates', []) || []).sort();
+        if (!dates.length) {
+            document.getElementById('stat-last-cycle').innerText = '--';
+            document.getElementById('stat-avg-cycle').innerText = '--';
+            document.getElementById('stat-period-count').innerText = '--';
+            return;
+        }
+        const pymd=(s)=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
+        const blocks=[];
+        let bs=dates[0];
+        for(let i=1;i<dates.length;i++){
+            if((pymd(dates[i])-pymd(dates[i-1]))/86400000>10){blocks.push({s:bs,e:dates[i-1]});bs=dates[i];}
+        }
+        blocks.push({s:bs,e:dates[dates.length-1]});
+        const cycles=[];
+        for(let i=1;i<blocks.length;i++)cycles.push(Math.round((pymd(blocks[i].s)-pymd(blocks[i-1].s))/86400000));
+        const el1=document.getElementById('stat-last-cycle');
+        const el2=document.getElementById('stat-avg-cycle');
+        const el3=document.getElementById('stat-period-count');
+        if(el3)el3.innerText=blocks.length;
+        // 最近周期：有多个周期取最后一个，只有一个则用本次经期天数
+        if(el1){
+            if(cycles.length)el1.innerText=cycles[cycles.length-1];
+            else{
+                const lastDur=Math.round((pymd(blocks[blocks.length-1].e)-pymd(blocks[blocks.length-1].s))/86400000)+1;
+                el1.innerText=lastDur;
+            }
+        }
+        // 平均周期：有多少算多少，只有一个也用那个
+        if(el2){
+            if(cycles.length)el2.innerText=Math.round(cycles.reduce((a,b)=>a+b,0)/cycles.length);
+            else{
+                const dur=Math.round((pymd(blocks[blocks.length-1].e)-pymd(blocks[blocks.length-1].s))/86400000)+1;
+                el2.innerText=dur;
+            }
+        }
+    },
+    streakStats: ()=>{
+        // 与首页仪表盘一致：只要当天有任意睡眠记录就算打卡
+        const sleep = DB.get('sleep_data', []);
+        const recordSet = new Set(sleep.map(r => r.date));
+        const sorted = [...recordSet].sort();
+        const elTotal = document.getElementById('stat-total-days');
+        const elNow = document.getElementById('stat-streak-now');
+        const elMax = document.getElementById('stat-streak-max');
+        if (elTotal) elTotal.innerText = sorted.length;
+        // 当前连续
+        let streak = 0, cd = new Date();
+        const today = DB.formatDate(cd);
+        if (!recordSet.has(today)) cd.setDate(cd.getDate() - 1);
+        while (recordSet.has(DB.formatDate(cd))) { streak++; cd.setDate(cd.getDate() - 1); }
+        if (elNow) elNow.innerText = streak;
+        // 历史最长
+        let maxStreak = 0, curStreak = 0, prevDate = null;
+        for (const ds of sorted) {
+            const d = new Date(ds);
+            if (prevDate) {
+                const diff = Math.round((d - prevDate) / 86400000);
+                if (diff === 1) curStreak++;
+                else { maxStreak = Math.max(maxStreak, curStreak); curStreak = 1; }
+            } else { curStreak = 1; }
+            prevDate = d;
+        }
+        maxStreak = Math.max(maxStreak, curStreak);
+        if (elMax) elMax.innerText = maxStreak;
+    }
+};
+
+/* ========== 主题切换 ========== */
+const Theme = {
+    init: () => {
+        const saved = localStorage.getItem('health_os_theme');
+        if (saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.innerHTML = '☀️ 开启浅色';
+        }
+    },
+    toggle: () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('health_os_theme', 'light');
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.innerHTML = '🌙 开启深色';
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('health_os_theme', 'dark');
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.innerHTML = '☀️ 开启浅色';
+        }
+    }
+};
+
+/* ========== 睡前提醒 ========== */
+const Notify = {
+    firedToday: false,
+    init: () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'default') {
+            // Don't ask immediately, wait for user to enable in settings
+        }
+        Notify.check();
+        setInterval(Notify.check, 60000);
+        setInterval(Notify.checkWater, 60000);
+    },
+    requestPermission: () => {
+        if (!('Notification' in window)) { UI.toast('浏览器不支持通知'); return; }
+        Notification.requestPermission().then(p => {
+            if (p === 'granted') UI.toast('✅ 通知已开启');
+            else UI.toast('❌ 通知被拒绝');
+        });
+    },
+    check: () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission !== 'granted') return;
+        const enabled = DB.get('notify_enabled', true);
+        if (!enabled) return;
+
+        const now = new Date();
+        const today = DB.today();
+        if (Notify.firedToday === today) return; // Already fired today
+
+        const target = DB.get('sleep_target', '23:00');
+        const [th, tm] = target.split(':').map(Number);
+        const targetMin = th * 60 + tm;
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+
+        // Fire 30 min before target
+        const notifyMin = (targetMin - 30 + 1440) % 1440;
+        const inWindow = notifyMin <= targetMin
+            ? (nowMin >= notifyMin && nowMin < targetMin)
+            : (nowMin >= notifyMin || nowMin < targetMin);
+        if (inWindow) {
+            Notify.firedToday = today;
+            new Notification('🌙 Health OS', {
+                body: '还有约30分钟就到设定的入睡时间了，准备休息吧～',
+                icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="22" cy="18" r="15" fill="%238b5cf6"/></svg>',
+                silent: false
+            });
+        }
+        // Reset flag at midnight
+        if (nowMin < 5) { Notify.firedToday = ''; DB.set('water_remind_hour', -1); }
+    },
+    checkWater: () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission !== 'granted') return;
+        const enabled = DB.get('notify_enabled', true);
+        if (!enabled) return;
+        const now = new Date();
+        const hour = now.getHours();
+        if (hour < 8 || hour > 21) return;
+        const today = DB.today();
+        const waterData = DB.get('water_data', {});
+        const todayCount = waterData[today] || 0;
+        if (todayCount >= 8) return;
+        const lastHour = DB.get('water_remind_hour', -1);
+        if (lastHour === hour) return;
+        if (hour % 2 === 0 && hour !== lastHour) {
+            DB.set('water_remind_hour', hour);
+            try {
+                new Notification('Health OS', {
+                    body: '今天已喝 ' + todayCount + '/8 杯，记得补水～',
+                    silent: false
+                });
+            } catch(e) {}
+        }
+    }
+};
+
+const SettingsApp = {
+        uploadWallpaper: (el)=>{
+            if(!el.files[0]) return;
+            // 检查文件大小 (localStorage 约 5MB 限制)
+            if(el.files[0].size > 4*1024*1024){ alert('图片不能超过4MB'); return; }
+            const r=new FileReader();
+            r.onload=e=>{
+                const dataUrl = e.target.result;
+                try {
+                    localStorage.setItem('health_os_wallpaper', dataUrl);
+                } catch(ex) { alert('存储失败，图片太大'); return; }
+                // 直接设置背景，不依赖 App.init
+                const bg = document.getElementById('phone-bg');
+                if(bg) bg.style.backgroundImage = 'url('+dataUrl+')';
+                UI.toast('壁纸已更新');
+            };
+            r.readAsDataURL(el.files[0]);
+        },
+        resetWallpaper: ()=>{ localStorage.removeItem('health_os_wallpaper'); const bg=document.getElementById('phone-bg'); if(bg) bg.style.backgroundImage=''; UI.toast('壁纸已重置'); },
+    };
+    const Data = {
+        // 业务数据白名单（导入/导出只处理这些键）
+        KEYS: ['sleep_data','poop_data','period_dates','period_settings','sleep_target','fullness_data','water_data','period_symptoms','health_score_history','weight_data','weight_height'],
+
+        /* ─── gzip 压缩 ─── */
+        _compress: async (jsonString) => {
+            const blob = new Blob([jsonString]);
+            const stream = blob.stream().pipeThrough(new CompressionStream('gzip'));
+            return new Response(stream).blob();
+        },
+
+        /* ─── gzip 解压 ─── */
+        _decompress: async (file) => {
+            const stream = file.stream().pipeThrough(new DecompressionStream('gzip'));
+            return new Response(stream).text();
+        },
+
+        /* ─── 导出 JSON 备份（gzip 压缩）─── */
+        export: async () => {
+            try {
+                const payload = { _version: 2, _exportDate: DB.today(), _app: 'HealthOS' };
+                let dataCount = 0;
+                Data.KEYS.forEach(k => {
+                    const val = DB.get(k, null);
+                    if (val !== null) { payload[k] = val; dataCount++; }
+                });
+                const jsonStr = JSON.stringify(payload);
+                let downloadBlob, fileName;
+                if (typeof CompressionStream !== 'undefined') {
+                    downloadBlob = await Data._compress(jsonStr);
+                    fileName = `HealthOS_Backup_${DB.today()}.json.gz`;
+                } else {
+                    downloadBlob = new Blob([jsonStr], { type: 'application/json' });
+                    fileName = `HealthOS_Backup_${DB.today()}.json`;
+                }
+                const url = URL.createObjectURL(downloadBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                localStorage.setItem('last_backup', Date.now());
+                UI.toast('✅ 备份已导出' + (typeof CompressionStream !== 'undefined' ? ' (gzip压缩)' : ''));
+            } catch (err) {
+                alert('导出失败：' + err.message);
+            }
+        },
+
+        /* ─── 导出 CSV ─── */
+        exportCSV: () => {
+            const poop = DB.get('poop_data', []);
+            const sleep = DB.get('sleep_data', []).map(SleepApp.normalizeRecord);
+            const shapes = { 1: '偏硬', 2: '正常', 3: '偏稀' };
+            let csv = '类型,日期,入睡,起床,时长(分钟),备注\n';
+            sleep.forEach(r => {
+                csv += `睡眠,${r.date},${r.bedTime||'--'},${r.wakeTime||'--'},${r.duration||'--'},\n`;
+            });
+            poop.forEach(r => {
+                const t = r.ts ? new Date(r.ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '--';
+                csv += `排便,${r.date},,,${t},${shapes[r.type]||''}\n`;
+            });
+            const fullness = DB.get('fullness_data',[]);
+            const mealLabels = {1:'早餐',2:'午餐',3:'晚餐'};
+            fullness.forEach(r => {
+                csv += `8分饱,${r.date},,,,${r.level}分(${mealLabels[r.meal]||'未知'})\n`;
+            });
+            // 喝水记录
+            const waterData2 = DB.get('water_data', {});
+            Object.entries(waterData2).forEach(([date, count]) => {
+                if (count > 0) {
+                    csv += `饮水,${date},,,,共${count}杯(约${count * 200}ml)\n`;
+                }
+            });
+            // 体重记录：斤为主，括号附 kg（v26）
+            const weights = DB.get('weight_data', []);
+            weights.forEach(r => {
+                csv += `体重,${r.date},,,,${WeightApp.fmt(r.kg)}斤(${Math.round((r.kg||0)*100)/100}kg)\n`;
+            });
+            const b = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b);
+            a.download = `HealthOS_Data_${DB.today()}.csv`;
+            a.click();
+            UI.toast('📊 CSV 已导出');
+        },
+
+        /* ─── 导入备份 ─── */
+        import: async (el) => {
+            if (!el.files || !el.files[0]) return;
+            const file = el.files[0];
+            el.value = '';
+            if (!confirm('导入将覆盖当前数据，此操作不可撤销。\n\n系统会先保存一份自动快照，可随时恢复。确定继续？')) return;
+            try { localStorage.setItem('health_os_pre_import_snapshot', JSON.stringify({_time:new Date().toISOString(),_data:Object.fromEntries(Data.KEYS.map(k=>[k,DB.get(k,null)]))})); } catch(e) {}
+            try {
+                UI.toast('⏳ 正在解析备份文件...');
+                let jsonStr;
+                const isGzip = file.name.endsWith('.gz') || file.type === 'application/gzip' || file.type === 'application/x-gzip';
+                if (isGzip && typeof DecompressionStream !== 'undefined') {
+                    jsonStr = await Data._decompress(file);
+                } else {
+                    jsonStr = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = e => resolve(e.target.result);
+                        reader.onerror = () => reject(new Error('文件读取失败'));
+                        reader.readAsText(file, 'utf-8');
+                    });
+                }
+                let raw;
+                try { raw = JSON.parse(jsonStr); }
+                catch { throw new Error('文件内容不是合法的 JSON，请确认是 Health OS 导出的备份'); }
+                let importCount = 0;
+                const warnings = [];
+                const writeKey = (key, value) => {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(value));
+                        importCount++;
+                    } catch (e) {
+                        if (e.name === 'QuotaExceededError') {
+                            warnings.push(key + ' 写入失败（存储空间不足），请清理浏览器缓存');
+                        } else {
+                            warnings.push(key + ' 写入失败：' + e.message);
+                        }
+                    }
+                };
+                // 智能格式检测：新版（对象值）vs 旧版（JSON字符串值）
+                Data.KEYS.forEach(key => {
+                    if (raw[key] === undefined || raw[key] === null) return;
+                    let val = raw[key];
+                    if (typeof val === 'string') {
+                        try { val = JSON.parse(val); } catch { warnings.push(key + ' 解析失败，已跳过'); return; }
+                    }
+                    if ((key === 'sleep_data' || key === 'poop_data' || key === 'period_dates' || key === 'weight_data') && !Array.isArray(val)) {
+                        warnings.push(key + ' 类型异常，已跳过'); return;
+                    }
+                    writeKey(key, val);
+                });
+                if (importCount === 0) throw new Error('备份文件中没有找到任何可识别的数据');
+                const warnText = warnings.length ? '\n⚠ 以下字段跳过：' + warnings.join('；') : '';
+                alert('✅ 成功导入 ' + importCount + ' 项数据' + warnText + '\n\n即将刷新页面');
+                location.reload();
+            } catch (err) {
+                console.error('导入失败:', err);
+                alert('❌ 导入失败\n\n原因：' + err.message);
+            }
+        },
+
+        /* ─── 清空数据 ─── */
+        clear: () => {
+            if (confirm('确定要清空所有健康数据吗？此操作不可恢复。')) {
+                Data.KEYS.forEach(k => localStorage.removeItem(k));
+                location.reload();
+            }
+        },
+        restoreSnapshot: () => {
+            try {
+                const raw = localStorage.getItem("health_os_pre_import_snapshot");
+                if (!raw) { UI.toast("没有可恢复的快照"); return; }
+                const snap = JSON.parse(raw);
+                if (!confirm("恢复导入前快照？")) return;
+                Data.KEYS.forEach(k => localStorage.removeItem(k));
+                Object.entries(snap._data).forEach(function(e) { var k=e[0], v=e[1]; if (v !== null && v !== undefined) localStorage.setItem(k, JSON.stringify(v)); });
+                UI.toast("快照已恢复");
+                setTimeout(function() { location.reload(); }, 800);
+            } catch(e) { UI.toast("恢复失败"); }
+        },
+    }; // 绑定导入文件框
+    const importInput = document.getElementById('import-health-input');
+    if (importInput) {
+        importInput.addEventListener('change', function() { Data.import(this); });
+    }
+
+    /* --- 初始化 --- */
+    const updateClock=()=>{
+        const now = new Date();
+        const t = now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit', hourCycle:'h23'});
+        const bigEl=document.getElementById('clock-big');if(bigEl)bigEl.innerText=t;
+                const days=['周日','周一','周二','周三','周四','周五','周六'];
+        const dateEl=document.getElementById('date-text');if(dateEl)dateEl.innerText= `${now.getMonth()+1}月${now.getDate()}日 ${days[now.getDay()]}`;
+    };
+    setInterval(updateClock,1000);
+    updateClock();
+
+    // 启动
+    SleepApp.render();
+    PoopApp.render();
+    WaterApp.render();
+    PeriodApp.render();
+    WeightApp.render();
+    
+    Theme.init();
+Notify.init();
+App.init();
+</script>
+</body>
+</html>
